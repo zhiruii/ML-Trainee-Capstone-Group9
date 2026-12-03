@@ -102,17 +102,18 @@ for a missing trading day.
 | `low` | Adjusted lowest price or index level that day |
 | `close` | Adjusted closing price or index level |
 | `volume` | Yahoo's reported volume; stock volume is shares traded. Index volume can be zero or unavailable. |
-| `is_observed` | `True` = this row came from the downloaded data. `False` = cleaning added an empty row for a missing trading day. A downloaded row (`True`) can still contain missing or invalid prices; check `valid_close` before using its close. |
+| `is_observed` | `True` = this row came from the downloaded data. `False` = cleaning added an empty row for a missing trading day. A downloaded row (`True`) can still contain missing or invalid values; check `valid_close` for its close and `valid_volume` for its volume. |
 | `is_session` | `True` = this date belongs to the stock or index's reference trading dates, even if its prices are missing. `False` = the downloaded row has an unexpected date, so its prices are marked unusable. This checks trading dates, not whether the date falls between our requested start and end dates. |
 | `valid_close` | `True` if the close is positive, finite, and on a reference date |
+| `valid_volume` | `True` if volume is present, finite, zero or greater, and on a reference date. `False` if volume is missing or invalid, or the date is unexpected. |
 
 For example, if DBS has Monday and Wednesday prices but Tuesday is a missing
 trading day, cleaning inserts Tuesday with missing prices, `is_observed=False`,
-`is_session=True`, and `valid_close=False`.
+`is_session=True`, `valid_close=False`, and `valid_volume=False`.
 
 This is **not yet a feature table**. Singapore and US instruments keep their own
 dates; they do not get a shared row for every calendar day. Later calculations
-must respect missing trading days and the `valid_close` flag.
+must respect missing trading days and the relevant validity flags.
 
 ## What to add later
 
@@ -156,12 +157,23 @@ For calculations using closing prices, require `valid_close=True`. If it is
 the reference trading dates. It already requires `is_session=True`, so that
 does not need to be checked separately.
 
-`is_observed` explains where the row came from. If it is `False`, the row was
-added with missing prices, so `valid_close` is also `False`. If it is `True`,
-still check `valid_close`: a downloaded row can contain a bad or missing close.
+For calculations using volume, require `valid_volume=True`. If it is `False`,
+volume is missing, negative, or infinite, or its date is outside the reference
+trading dates. Zero volume passes this check; it does not prove that an index
+has meaningful trading volume. Volume comes from `prices.parquet`, not
+`actions.parquet`.
 
-`valid_close` says nothing about open, high, low, or volume. Later features using
-those fields will need checks for the specific values they use.
+The two flags are independent: a row can have a usable close but missing volume,
+or usable volume but a missing close. A calculation needing both must require
+both `valid_close=True` and `valid_volume=True`.
+
+`is_observed` explains where the row came from. If it is `False`, the row was
+added with missing prices and volume, so both validity flags are `False`. If it
+is `True`, still check the relevant validity flag: a downloaded row can contain
+bad or missing values.
+
+Neither validity flag checks open, high, or low. Later features using those
+fields will need checks for the specific values they use.
 
 For returns, both the current and previous expected trading day's closes must
 be usable. Keep missing trading-day rows visible so a calculation does not

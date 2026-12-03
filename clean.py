@@ -109,6 +109,7 @@ def clean_prices(prices: pd.DataFrame, sessions: dict) -> tuple:
 
         session_ok = aligned_prices.is_session
         aligned_prices["valid_close"] = aligned_prices.close.notna() & session_ok
+        aligned_prices["valid_volume"] = aligned_prices.volume.notna() & session_ok
 
         tables.append(aligned_prices.reset_index())
 
@@ -135,6 +136,7 @@ def write_report(cleaned, issues, raw_dir, report_path):
              "- Keep one copy of exact duplicates. Drop all conflicting rows for the same ticker and date.",
              "- Add empty rows for missing trading sessions. Do not fill missing prices.",
              "- Replace zero, negative, or infinite prices and negative/infinite volumes with missing. Keep zero volume.",
+             "- valid_volume is true when volume is present, finite, nonnegative, and on a reference date. It is independent of valid_close.",
              "- Keep dates outside the reference dates, but mark them unusable. VIX uses dates published in Cboe's saved history.",
              "", "## Data coverage", "",
              "| Ticker | Rows | Usable closes |", "|---|---:|---:|"]
@@ -143,7 +145,7 @@ def write_report(cleaned, issues, raw_dir, report_path):
     lines += ["", "## Issues", "", "| Issue | Count | Explanation |", "|---|---:|---|"]
     for issue, count in issues.issue.value_counts().items():
         lines.append(f"| {issue} | {count} | {issue_explanations[issue]} |")
-    lines += ["", "Check valid_close before using closes and review issues.csv before modelling. Raw files are unchanged.",
+    lines += ["", "Check valid_close for closes and valid_volume for volume. Review issues.csv before modelling. Raw files are unchanged.",
               "Issue counts can overlap. VIX date matching does not verify Yahoo's prices against Cboe's prices."]
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
