@@ -1,0 +1,4 @@
+yfinance
+pandas
+pyarrow
+exchange_calendars>=4.13

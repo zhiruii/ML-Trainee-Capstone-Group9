@@ -1,0 +1,85 @@
+{
+  "started_at": "2026-12-03",
+  "source": "Yahoo Finance via yfinance",
+  "requested_tickers": [
+    "D05.SI",
+    "O39.SI",
+    "U11.SI",
+    "Z74.SI",
+    "^STI",
+    "^VIX",
+    "^GSPC"
+  ],
+  "settings": {
+    "start": "2008-01-01",
+    "end": "2026-12-03",
+    "interval": "1d",
+    "auto_adjust": true,
+    "actions": true,
+    "repair": false,
+    "keepna": true,
+    "rounding": false,
+    "timeout": 20
+  },
+  "end_date_is_exclusive": true,
+  "max_attempts": 3,
+  "versions": {
+    "python": "3.14.7",
+    "yfinance": "1.8.0",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1"
+  },
+  "successful_tickers": [
+    "D05.SI",
+    "O39.SI",
+    "U11.SI",
+    "Z74.SI",
+    "^STI",
+    "^VIX",
+    "^GSPC"
+  ],
+  "failed_tickers": {},
+  "coverage": {
+    "D05.SI": {
+      "rows": 4752,
+      "first_date": "2008-01-02",
+      "last_date": "2026-12-02"
+    },
+    "O39.SI": {
+      "rows": 4752,
+      "first_date": "2008-01-02",
+      "last_date": "2026-12-02"
+    },
+    "U11.SI": {
+      "rows": 4752,
+      "first_date": "2008-01-02",
+      "last_date": "2026-12-02"
+    },
+    "Z74.SI": {
+      "rows": 4752,
+      "first_date": "2008-01-02",
+      "last_date": "2026-12-02"
+    },
+    "^STI": {
+      "rows": 4752,
+      "first_date": "2008-01-02",
+      "last_date": "2026-12-02"
+    },
+    "^VIX": {
+      "rows": 4936,
+      "first_date": "2008-01-02",
+      "last_date": "2026-12-02"
+    },
+    "^GSPC": {
+      "rows": 4760,
+      "first_date": "2008-01-02",
+      "last_date": "2026-12-02"
+    }
+  },
+  "status": "complete",
+  "finished_at": "2026-12-03",
+  "vix_history": {
+    "source": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "status": "complete"
+  }
+}
