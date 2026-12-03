@@ -1,0 +1,412 @@
+date,ticker,issue,detail
+2008-10-27,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2008-10-28,D05.SI,missing_session,Added an empty row; no price filling
+2009-05-01,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-09-21,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-11-16,D05.SI,missing_session,Added an empty row; no price filling
+2009-12-24,D05.SI,missing_session,Added an empty row; no price filling
+2009-12-31,D05.SI,missing_session,Added an empty row; no price filling
+2013-11-04,D05.SI,missing_session,Added an empty row; no price filling
+2014-10-22,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2014-10-23,D05.SI,missing_session,Added an empty row; no price filling
+2015-08-07,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-01-01,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-02-05,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-12-25,D05.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2026-11-23,D05.SI,missing_price,Missing OHLC fields; no price filling
+2008-10-27,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2008-10-28,O39.SI,missing_session,Added an empty row; no price filling
+2009-05-01,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-09-21,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-11-16,O39.SI,missing_session,Added an empty row; no price filling
+2009-12-24,O39.SI,missing_session,Added an empty row; no price filling
+2009-12-31,O39.SI,missing_session,Added an empty row; no price filling
+2013-11-04,O39.SI,missing_session,Added an empty row; no price filling
+2014-10-22,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2014-10-23,O39.SI,missing_session,Added an empty row; no price filling
+2015-08-07,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-01-01,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-02-05,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-12-25,O39.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2026-11-23,O39.SI,missing_price,Missing OHLC fields; no price filling
+2008-10-27,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2008-10-28,U11.SI,missing_session,Added an empty row; no price filling
+2009-05-01,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-09-21,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-11-16,U11.SI,missing_session,Added an empty row; no price filling
+2009-12-24,U11.SI,missing_session,Added an empty row; no price filling
+2009-12-31,U11.SI,missing_session,Added an empty row; no price filling
+2013-11-04,U11.SI,missing_session,Added an empty row; no price filling
+2014-10-22,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2014-10-23,U11.SI,missing_session,Added an empty row; no price filling
+2015-08-07,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-01-01,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-02-05,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-12-25,U11.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2026-11-23,U11.SI,missing_price,Missing OHLC fields; no price filling
+2008-10-27,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2008-10-28,Z74.SI,missing_session,Added an empty row; no price filling
+2009-05-01,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-09-21,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-11-16,Z74.SI,missing_session,Added an empty row; no price filling
+2009-12-24,Z74.SI,missing_session,Added an empty row; no price filling
+2009-12-31,Z74.SI,missing_session,Added an empty row; no price filling
+2013-11-04,Z74.SI,missing_session,Added an empty row; no price filling
+2014-10-22,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2014-10-23,Z74.SI,missing_session,Added an empty row; no price filling
+2015-08-07,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-01-01,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-02-05,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-12-25,Z74.SI,calendar_mismatch,Outside reference trading dates; retained for review
+2026-11-23,Z74.SI,missing_price,Missing OHLC fields; no price filling
+2008-02-18,^STI,missing_price,Missing OHLC fields; no price filling
+2008-07-04,^STI,missing_price,Missing OHLC fields; no price filling
+2008-10-27,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2008-10-28,^STI,missing_session,Added an empty row; no price filling
+2008-12-15,^STI,missing_price,Missing OHLC fields; no price filling
+2009-02-16,^STI,missing_price,Missing OHLC fields; no price filling
+2009-05-01,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-09-07,^STI,missing_price,Missing OHLC fields; no price filling
+2009-09-21,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2009-11-16,^STI,missing_session,Added an empty row; no price filling
+2009-12-24,^STI,missing_session,Added an empty row; no price filling
+2009-12-31,^STI,missing_session,Added an empty row; no price filling
+2010-08-02,^STI,missing_price,Missing OHLC fields; no price filling
+2011-02-21,^STI,missing_price,Missing OHLC fields; no price filling
+2011-05-30,^STI,missing_price,Missing OHLC fields; no price filling
+2011-07-04,^STI,missing_price,Missing OHLC fields; no price filling
+2011-11-24,^STI,missing_price,Missing OHLC fields; no price filling
+2012-02-20,^STI,missing_price,Missing OHLC fields; no price filling
+2012-05-21,^STI,missing_price,Missing OHLC fields; no price filling
+2012-06-04,^STI,missing_price,Missing OHLC fields; no price filling
+2012-06-05,^STI,missing_price,Missing OHLC fields; no price filling
+2012-07-04,^STI,missing_price,Missing OHLC fields; no price filling
+2013-11-04,^STI,missing_session,Added an empty row; no price filling
+2014-10-22,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2014-10-22,^STI,missing_price,Missing OHLC fields; no price filling
+2014-10-23,^STI,missing_session,Added an empty row; no price filling
+2014-12-24,^STI,missing_price,Missing OHLC fields; no price filling
+2014-12-26,^STI,missing_price,Missing OHLC fields; no price filling
+2015-08-07,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2015-08-07,^STI,missing_price,Missing OHLC fields; no price filling
+2019-01-01,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-01-01,^STI,missing_price,Missing OHLC fields; no price filling
+2019-02-05,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-02-05,^STI,missing_price,Missing OHLC fields; no price filling
+2019-12-25,^STI,calendar_mismatch,Outside reference trading dates; retained for review
+2019-12-25,^STI,missing_price,Missing OHLC fields; no price filling
+2008-01-21,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-01-21,^VIX,missing_price,Missing OHLC fields; no price filling
+2008-02-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-02-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2008-03-21,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-03-21,^VIX,missing_price,Missing OHLC fields; no price filling
+2008-05-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-05-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2008-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2008-09-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-09-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2008-11-27,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-11-27,^VIX,missing_price,Missing OHLC fields; no price filling
+2008-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2008-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-01-19,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-01-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-02-16,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-02-16,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-04-10,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-04-10,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-05-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-05-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-07-03,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-07-03,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-09-07,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-09-07,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-11-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-11-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2009-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2009-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-01-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-01-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-02-15,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-02-15,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-04-02,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-04-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-05-31,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-05-31,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-07-05,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-07-05,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-09-06,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-09-06,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-11-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-11-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2010-12-24,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2010-12-24,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-01-17,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-01-17,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-02-21,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-02-21,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-04-22,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-04-22,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-05-30,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-05-30,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-09-05,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-09-05,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-11-24,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-11-24,^VIX,missing_price,Missing OHLC fields; no price filling
+2011-12-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2011-12-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-01-02,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-01-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-01-16,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-01-16,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-02-20,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-02-20,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-04-06,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-04-06,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-05-28,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-05-28,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-09-03,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-09-03,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-10-29,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-10-29,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-10-30,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-10-30,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-11-22,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-11-22,^VIX,missing_price,Missing OHLC fields; no price filling
+2012-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2012-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-01-21,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-01-21,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-02-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-02-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-03-29,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-03-29,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-05-27,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-05-27,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-09-02,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-09-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-11-28,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-11-28,^VIX,missing_price,Missing OHLC fields; no price filling
+2013-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2013-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-01-20,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-01-20,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-02-17,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-02-17,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-04-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-04-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-05-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-05-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-09-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-09-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-11-27,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-11-27,^VIX,missing_price,Missing OHLC fields; no price filling
+2014-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2014-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-01-19,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-01-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-02-16,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-02-16,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-04-03,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-04-03,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-05-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-05-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-07-03,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-07-03,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-09-07,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-09-07,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-11-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-11-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2015-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2015-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-01-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-01-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-02-15,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-02-15,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-03-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-03-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-05-30,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-05-30,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-09-05,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-09-05,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-11-24,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-11-24,^VIX,missing_price,Missing OHLC fields; no price filling
+2016-12-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2016-12-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-01-02,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-01-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-01-16,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-01-16,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-02-20,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-02-20,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-04-14,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-04-14,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-05-29,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-05-29,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-09-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-09-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-11-23,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-11-23,^VIX,missing_price,Missing OHLC fields; no price filling
+2017-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2017-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-01-15,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-01-15,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-02-19,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-02-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-03-30,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-03-30,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-05-28,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-05-28,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-09-03,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-09-03,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-11-22,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-11-22,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-12-05,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-12-05,^VIX,missing_price,Missing OHLC fields; no price filling
+2018-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2018-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-01-21,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-01-21,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-02-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-02-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-04-19,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-04-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-05-27,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-05-27,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-07-04,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-09-02,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-09-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-11-28,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-11-28,^VIX,missing_price,Missing OHLC fields; no price filling
+2019-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2019-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-01-20,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-01-20,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-02-17,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-02-17,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-04-10,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-04-10,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-05-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-05-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-07-03,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-07-03,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-09-07,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-09-07,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-11-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-11-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2020-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2020-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-01-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-01-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-02-15,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-02-15,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-04-02,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-04-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-05-31,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-05-31,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-07-05,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-07-05,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-09-06,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-09-06,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-11-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-11-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2021-12-24,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2021-12-24,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-01-17,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2022-01-17,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-02-21,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2022-02-21,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-04-15,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2022-04-15,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-05-30,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-06-20,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-09-05,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-11-24,^VIX,missing_price,Missing OHLC fields; no price filling
+2022-12-26,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2022-12-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-01-02,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2023-01-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-01-16,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-02-20,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-04-07,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2023-04-07,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-05-29,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-06-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-09-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-11-23,^VIX,missing_price,Missing OHLC fields; no price filling
+2023-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2023-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2024-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-01-15,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-02-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-03-29,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2024-03-29,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-05-27,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-06-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-09-02,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-11-28,^VIX,missing_price,Missing OHLC fields; no price filling
+2024-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2024-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2025-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-01-09,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-01-20,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-02-17,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-04-18,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2025-04-18,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-05-26,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-06-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-07-04,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-09-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-11-27,^VIX,missing_price,Missing OHLC fields; no price filling
+2025-12-25,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2025-12-25,^VIX,missing_price,Missing OHLC fields; no price filling
+2026-01-01,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2026-01-01,^VIX,missing_price,Missing OHLC fields; no price filling
+2026-01-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2026-02-16,^VIX,missing_price,Missing OHLC fields; no price filling
+2026-04-03,^VIX,calendar_mismatch,Outside reference trading dates; retained for review
+2026-04-03,^VIX,missing_price,Missing OHLC fields; no price filling
+2026-06-19,^VIX,missing_price,Missing OHLC fields; no price filling
+2026-07-03,^VIX,missing_price,Missing OHLC fields; no price filling
