@@ -38,6 +38,40 @@ class CleanPricesTests(unittest.TestCase):
         self.assertIn("invalid_price", set(issues["issue"]))
         pd.testing.assert_frame_equal(source, original)
 
+    def test_marks_invalid_volume(self):
+        source = prices([
+            ("2024-01-02", "ABC", 10, 11, 9, 10, 100),
+            ("2024-01-03", "ABC", 10, 11, 9, -2, 0),
+            ("2024-01-04", "ABC", 10, 11, 9, 10, -1),
+            ("2024-01-05", "ABC", 10, 11, 9, 10, np.inf),
+            ("2024-01-06", "ABC", 10, 11, 9, 10, np.nan),
+            ("2024-01-07", "ABC", 10, 11, 9, 10, 100),
+            ("2024-01-09", "ABC", 10, 11, 9, 10, 100),
+        ])
+        calendar = {
+            "SG": session_days("2024-01-02", "2024-01-03", "2024-01-04", "2024-01-05", "2024-01-06", "2024-01-08", "2024-01-09"),
+            "US": session_days(),
+        }
+
+        cleaned, _ = clean.clean_prices(source, calendar)
+
+        expected = {
+            "2024-01-02": True,
+            "2024-01-03": True,
+            "2024-01-04": False,
+            "2024-01-05": False,
+            "2024-01-06": False,
+            "2024-01-07": False,
+            "2024-01-08": False,
+            "2024-01-09": True,
+        }
+        by_date = cleaned.set_index("date")
+        for date, valid in expected.items():
+            self.assertEqual(by_date.loc[pd.Timestamp(date), "valid_volume"], valid, date)
+        self.assertTrue(by_date.loc[pd.Timestamp("2024-01-02"), "valid_close"])
+        self.assertFalse(by_date.loc[pd.Timestamp("2024-01-03"), "valid_close"])
+        self.assertTrue(by_date.loc[pd.Timestamp("2024-01-04"), "valid_close"])
+
     def test_handles_duplicates(self):
         row = ("2024-01-02", "ABC", 10, 11, 9, 10, 100)
         calendar = {"SG": session_days("2024-01-02"), "US": session_days()}
