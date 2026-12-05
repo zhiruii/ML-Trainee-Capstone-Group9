@@ -1,6 +1,6 @@
 # Data quality
 
-Snapshot: `2026-12-03`
+Snapshot: `2026-12-05`
 
 ## Cleaning decisions
 
@@ -14,21 +14,47 @@ Snapshot: `2026-12-03`
 
 | Ticker | Rows | Usable closes |
 |---|---:|---:|
-| D05.SI | 4758 | 4743 |
-| O39.SI | 4758 | 4743 |
-| U11.SI | 4758 | 4743 |
-| Z74.SI | 4758 | 4743 |
-| ^GSPC | 4760 | 4760 |
-| ^STI | 4758 | 4727 |
-| ^VIX | 4936 | 4763 |
+| 5E2.SI | 4760 | 4745 |
+| 9CI.SI | 1310 | 1309 |
+| A17U.SI | 4760 | 4745 |
+| AJBU.SI | 3009 | 3004 |
+| BN4.SI | 4760 | 4745 |
+| BS6.SI | 4760 | 4745 |
+| BUOU.SI | 2630 | 2626 |
+| C09.SI | 4760 | 4745 |
+| C38U.SI | 4760 | 4745 |
+| C6L.SI | 4760 | 4745 |
+| D01.SI | 4760 | 4745 |
+| D05.SI | 4760 | 4745 |
+| F34.SI | 4760 | 4745 |
+| G13.SI | 4760 | 4745 |
+| H78.SI | 4760 | 4745 |
+| J36.SI | 4760 | 4745 |
+| J69U.SI | 4760 | 4745 |
+| M44U.SI | 4760 | 4745 |
+| ME8U.SI | 4051 | 4043 |
+| N2IU.SI | 3922 | 3914 |
+| O39.SI | 4760 | 4745 |
+| S58.SI | 4760 | 4745 |
+| S63.SI | 4760 | 4745 |
+| S68.SI | 4760 | 4745 |
+| U11.SI | 4760 | 4745 |
+| U14.SI | 4760 | 4745 |
+| U96.SI | 4760 | 4745 |
+| V03.SI | 4760 | 4745 |
+| Y92.SI | 4760 | 4745 |
+| Z74.SI | 4760 | 4745 |
+| ^GSPC | 4762 | 4762 |
+| ^STI | 4760 | 4729 |
+| ^VIX | 4938 | 4765 |
 
 ## Issues
 
 | Issue | Count | Explanation |
 |---|---:|---|
-| missing_price | 199 | Retained source row has missing OHLC values; left missing. |
-| calendar_mismatch | 182 | Date outside reference dates; retained, but marked unusable. |
-| missing_session | 30 | Expected trading day had no retained row; added an empty row. |
+| calendar_mismatch | 367 | Date outside reference dates; retained, but marked unusable. |
+| missing_price | 225 | Retained source row has missing OHLC values; left missing. |
+| missing_session | 160 | Expected trading day had no retained row; added an empty row. |
 
 Check valid_close for closes and valid_volume for volume. Review issues.csv before modelling. Raw files are unchanged.
 Issue counts can overlap. VIX date matching does not verify Yahoo's prices against Cboe's prices.
