@@ -66,4 +66,62 @@ def build_features(cleaned: pd.DataFrame) -> pd.DataFrame:
 
         tables.append(ticker_prices)
 
-    return pd.concat(tables, ignore_index=True)
+    stock_features = pd.concat(tables, ignore_index=True)
+    sti_features = build_sti_features(cleaned)
+    result = stock_features.merge(sti_features, on="date", how="left", sort=False)
+    us_features = build_us_features(cleaned, result["date"])
+    return result.merge(us_features, on="date", how="left", sort=False)
+
+
+def build_sti_features(cleaned: pd.DataFrame) -> pd.DataFrame:
+    """Return date and three market features calculated on STI trading sessions."""
+    sti_prices = cleaned.loc[
+        (cleaned["ticker"] == "^STI") & cleaned["is_session"]
+    ].sort_values("date")
+
+    # Calculate on the STI calendar before attaching values to stock dates.
+    usable_close = sti_prices["close"].where(sti_prices["valid_close"])
+    daily_return = np.log(usable_close / usable_close.shift(1))
+    result = sti_prices[["date"]].copy()
+    for window in [5, 21]:
+        result[f"sti_rv_{window}"] = 100 * np.sqrt(
+            (252 / window) * (daily_return ** 2).rolling(window).sum()
+        )
+    # drawdown is the percentage drop from the highest close in the last 252 sessions, including today. A drawdown of -0.10 means the STI is curently 10% below its highest closing price from the latest 252 trading sessions.
+    result["sti_drawdown_252"] = (
+        usable_close / usable_close.rolling(252).max() - 1
+    )
+    return result
+
+
+def build_us_features(cleaned: pd.DataFrame, dates: pd.Series) -> pd.DataFrame:
+    """Return US features available at SG close, with their source dates."""
+    vix_prices = cleaned.loc[
+        (cleaned["ticker"] == "^VIX") & cleaned["is_session"]
+    ].sort_values("date")
+    vix = vix_prices[["date"]].rename(columns={"date": "vix_date"})
+    vix["vix"] = vix_prices["close"].where(vix_prices["valid_close"])
+
+    spx_prices = cleaned.loc[
+        (cleaned["ticker"] == "^GSPC") & cleaned["is_session"]
+    ].sort_values("date")
+    usable_close = spx_prices["close"].where(spx_prices["valid_close"])
+    daily_return = np.log(usable_close / usable_close.shift(1))
+    spx = spx_prices[["date"]].rename(columns={"date": "spx_date"})
+    spx["spx_ret_1"] = daily_return
+    spx["spx_rv_21"] = 100 * np.sqrt(
+        (252 / 21) * (daily_return ** 2).rolling(21).sum()
+    )
+
+    # Match each US calendar separately, match with backward so we pick the latest US date at or before SG date. Keep missing observations in the match.
+    result = dates.drop_duplicates().sort_values().to_frame(name="date")
+    result = pd.merge_asof(
+        result, vix, left_on="date", right_on="vix_date",
+        direction="backward", allow_exact_matches=False,
+    )
+    result = pd.merge_asof(
+        result, spx, left_on="date", right_on="spx_date",
+        direction="backward", allow_exact_matches=False,
+    )
+    result["fear_premium"] = result["vix"] - result["spx_rv_21"]
+    return result
