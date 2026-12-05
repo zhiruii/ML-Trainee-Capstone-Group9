@@ -1,23 +1,48 @@
 ﻿# A VIX for Singapore Stocks
 
 We are preparing historical data to predict individual Singapore stocks'
-future volatility. Downloading, cleaning, and the core volatility features and
-target are implemented. Additional features and models come next.
+future 21-trading-day volatility. Downloading, cleaning, all three feature groups,
+and the target are implemented for 30 stocks. Time splits and models come next.
+
+## Known data limitations (reviewed 5 December 2026)
+
+- **Thai Beverage (`Y92.SI`): unresolved adjusted-price discrepancy.** The saved
+  `close` values are adjusted prices (`auto_adjust=True`). On 4 May 2009, the
+  downloaded adjusted close increased approximately 1,800% while the unadjusted
+  close stayed at SGD 0.19. On 3 February 2023, the adjusted series increased
+  approximately 172.55%. Dividend adjustments can explain differences between
+  adjusted and unadjusted returns, but these magnitudes remain unresolved.
+  Repeated jumps coincide with dividend dates and can distort return-based
+  features and forward volatility targets. **Thai Beverage remains included by
+  team decision; its adjusted-price history needs further investigation.**
+  **Our feature calculations use the adjusted `close`, not the unadjusted close.**
+  Unadjusted closes were inspected only for comparison during the investigation;
+  they are not used as feature inputs. The comparison is recorded here as an
+  unresolved data discrepancy, and no exclusion or correction has been applied.
+
+- **CapitaLand Investment (`9CI.SI`): no history in the proposed training or
+  validation periods.** Available downloaded history starts on 20 September
+  2021. With full feature warm-up, the 5 December 2026 snapshot contains 1,002
+  complete feature-and-target rows, starting on 19 September 2022. These all
+  fall in the proposed test period (2021 onward), with none in training
+  (2008-2018) or validation (2019-2020). **CapitaLand Investment remains included;
+  predictions from the pooled model would be for a stock absent from training.**
 
 ## Current tickers
 
-| Ticker | What it represents | Purpose |
-|---|---|---|
-| `D05.SI` | DBS | Stock whose volatility we want to predict |
-| `O39.SI` | OCBC | Stock whose volatility we want to predict |
-| `U11.SI` | UOB | Stock whose volatility we want to predict |
-| `Z74.SI` | Singtel | Stock whose volatility we want to predict |
-| `^STI` | Straits Times Index | Singapore market context |
-| `^VIX` | Cboe Volatility Index | US expected volatility input |
-| `^GSPC` | S&P 500 Index | US stock market context |
+The 30 STI stocks selected on 5 December 2026:
 
-These are four starter stocks, not the full STI stock list. The three indices
-provide potential inputs; we are predicting volatility for the individual stocks.
+```text
+D05.SI O39.SI U11.SI Z74.SI A17U.SI C38U.SI 9CI.SI C09.SI D01.SI
+J69U.SI BUOU.SI G13.SI H78.SI J36.SI AJBU.SI BN4.SI ME8U.SI M44U.SI
+N2IU.SI S58.SI 5E2.SI U96.SI C6L.SI S68.SI S63.SI Y92.SI U14.SI
+V03.SI F34.SI BS6.SI
+```
+
+Market inputs: `^STI` (Singapore market), `^VIX` (US implied volatility), and
+`^GSPC` (S&P 500). Only stocks receive prediction targets. D01.SI, H78.SI, and
+J36.SI are USD-quoted; returns use each stock's quoted currency. Using current
+constituents throughout history introduces survivorship bias.
 
 ## What the scripts do
 
@@ -117,15 +142,11 @@ must respect missing trading days and the relevant validity flags.
 
 ## What to add later
 
-1. Confirm the stock universe and add the remaining 26 STI stock tickers if we
-   use all 30 constituents. Decide how historical membership will be handled.
-2. Add the remaining proposed features: downside and range volatility, longer
-   returns, drawdown, and market inputs. Core volatility features and the target
-   are computed separately as described below.
-3. Match US inputs to Singapore prediction dates using only information available
-   at prediction time, then train and compare baseline models.
-4. Store the agreed historical data and predictions in Supabase when needed.
-5. Add the economic backtest after the modelling pipeline works.
+1. Review data gaps and the limitations above.
+2. Add time splits: train 2008-2018, validation 2019-2020, test 2021 onward.
+   Exclude rows whose forward targets cross into the following period.
+3. Train baselines and compare models with and without market features.
+4. Add Supabase, serving, and the economic backtest later.
 
 ## Run locally (PowerShell)
 
@@ -136,23 +157,18 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Download, then clean the chosen snapshot. Replace the example date with your
-download folder's date:
+Download, clean, then build features and target. Replace the example date with
+your download folder's date. Skip downloading to reuse an existing snapshot:
 
 ```powershell
 .\.venv\Scripts\python.exe download.py
-.\.venv\Scripts\python.exe clean.py data/raw/2026-12-03
+.\.venv\Scripts\python.exe clean.py data/raw/2026-12-05
+.\.venv\Scripts\python.exe target.py data/cleaned/2026-12-05
 ```
 
 Change `TICKERS` and `START_DATE` at the top of `download.py` when needed.
 
-## Core features and target
-
-Run this after cleaning, using the cleaned snapshot folder:
-
-```powershell
-.\.venv\Scripts\python.exe target.py data/cleaned/2026-12-03
-```
+## Features and target
 
 Execution starts at the bottom of `target.py`. It reads the cleaned prices,
 calls `build_features()` in `features.py`, then calls `add_target()` and saves
@@ -165,26 +181,53 @@ The original cleaned columns are kept, with these additions:
 |---|---|
 | `daily_return` | Log of today's usable close divided by the previous trading day's usable close |
 | `rv_1`, `rv_5`, `rv_21`, `rv_63` | Realised volatility over the latest 1, 5, 21, or 63 trading-day returns, including today |
+| `range_vol_21` | Parkinson volatility from the latest 21 daily high-low ranges |
+| `down_vol_21` | Volatility from negative returns over the latest 21 sessions; gains contribute zero |
+| `ret_5`, `ret_21` | Log return between today's close and the close 5 or 21 sessions earlier |
+| `drawdown_252` | Close / highest close over the latest 252 sessions - 1 |
+| `vol_ratio_21` | Optional: today's volume / latest 21-session mean volume, including today |
+| `sti_rv_5`, `sti_rv_21`, `sti_drawdown_252` | Equivalent market features calculated on STI sessions, joined by date |
+| `vix` | Latest prior-date VIX close |
+| `spx_ret_1`, `spx_rv_21` | Latest available S&P daily log return and 21-session realised volatility |
+| `fear_premium` | `vix - spx_rv_21`, in percentage points |
+| `vix_date`, `spx_date` | US source dates for verification; not model inputs |
 | `target` | Realised volatility over the next 21 trading-day returns, excluding today |
 
-Volatility uses the proposal's squared-return formula, annualised with 252
-trading days and expressed as a percentage. For example, `20` means 20%.
+RV uses squared log returns without mean subtraction:
+`RV_w = 100 * sqrt((252 / w) * sum(r^2))`. Volatilities and target are annualised
+percentages: `20` means 20%. Returns and drawdowns are decimals; volume ratio
+is unitless. `target = rv_21.shift(-21)` within each stock; it is the answer key,
+never a model input.
 
-Only `.SI` stocks are included at this stage. Index inputs will be added later.
-Unexpected dates are excluded before calculations. Missing trading-day rows
-stay in place, and unusable closes are treated as missing. Prices are never
-filled, so a return cannot bridge a missing trading day.
+The output contains only `.SI` stock rows, with market features attached.
+US quantities are calculated on their own session calendars, then matched
+separately to the latest US date strictly before each Singapore date using
+backward `merge_asof` with `allow_exact_matches=False`. Same-day STI values are
+used. Missing matched observations are not replaced with older usable values.
+
+Unexpected dates are excluded before calculations. Missing sessions stay in
+place, so daily returns cannot bridge gaps. Multi-day returns use their two
+endpoint closes. All rolling windows require complete data; zero average volume
+produces a missing volume ratio.
 
 Each volatility calculation needs a full window of usable returns. Incomplete
 windows stay missing, including the final 21 rows' targets for each stock.
 Rows are retained for inspection; training splits and selection are not yet
 implemented. These files do not download data or train a model.
 
+The 5 December 2026 output has 133,705 stock-date rows, including 80,088 with all
+features and target finite (including optional volume). After calculating the
+proposed split-boundary exclusions, 78,870 remain; those exclusions are not yet
+saved. These counts include Thai Beverage and do not resolve its data issue.
+
 Run the offline tests with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+Two existing download tests still hard-code the former seven-symbol total and
+need updating for the expanded 33-symbol list.
 
 ## When can we use a row's prices?
 
@@ -208,8 +251,8 @@ added with missing prices and volume, so both validity flags are `False`. If it
 is `True`, still check the relevant validity flag: a downloaded row can contain
 bad or missing values.
 
-Neither validity flag checks open, high, or low. Later features using those
-fields will need checks for the specific values they use.
+Neither validity flag checks open, high, or low. Range volatility separately
+requires finite, positive high and low with high >= low.
 
 For returns, both the current and previous expected trading day's closes must
 be usable. Keep missing trading-day rows visible so a calculation does not

@@ -13,8 +13,16 @@ import pandas as pd
 import yfinance as yf
 
 
-# Starter stocks only; the team still needs to confirm the full STI list.
-TICKERS = ["D05.SI", "O39.SI", "U11.SI", "Z74.SI", "^STI", "^VIX", "^GSPC"]
+# Current 30 STI constituents, confirmed on 2026-12-05, plus market inputs.
+TICKERS = [
+    "D05.SI", "O39.SI", "U11.SI", "Z74.SI",
+    "A17U.SI", "C38U.SI", "9CI.SI", "C09.SI", "D01.SI",
+    "J69U.SI", "BUOU.SI", "G13.SI", "H78.SI", "J36.SI",
+    "AJBU.SI", "BN4.SI", "ME8U.SI", "M44U.SI", "N2IU.SI",
+    "S58.SI", "5E2.SI", "U96.SI", "C6L.SI", "S68.SI",
+    "S63.SI", "Y92.SI", "U14.SI", "V03.SI", "F34.SI", "BS6.SI",
+    "^STI", "^VIX", "^GSPC",
+]
 START_DATE = "2008-01-01"
 MAX_ATTEMPTS = 3
 RETRY_SECONDS = 2
