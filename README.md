@@ -2,7 +2,7 @@
 
 We are preparing historical data to predict individual Singapore stocks'
 future 21-trading-day volatility. Downloading, cleaning, all three feature groups,
-and the target are implemented for 30 stocks. Time splits and models come next.
+the target, and time split labels are implemented for 30 stocks. Models come next.
 
 ## Known data limitations (reviewed 5 December 2026)
 
@@ -13,20 +13,19 @@ and the target are implemented for 30 stocks. Time splits and models come next.
   approximately 172.55%. Dividend adjustments can explain differences between
   adjusted and unadjusted returns, but these magnitudes remain unresolved.
   Repeated jumps coincide with dividend dates and can distort return-based
-  features and forward volatility targets. **Thai Beverage remains included by
-  team decision; its adjusted-price history needs further investigation.**
+  features and forward volatility targets. **Thai Beverage remains included for now.**
   **Our feature calculations use the adjusted `close`, not the unadjusted close.**
   Unadjusted closes were inspected only for comparison during the investigation;
   they are not used as feature inputs. The comparison is recorded here as an
   unresolved data discrepancy, and no exclusion or correction has been applied.
 
-- **CapitaLand Investment (`9CI.SI`): no history in the proposed training or
-  validation periods.** Available downloaded history starts on 20 September
-  2021. With full feature warm-up, the 5 December 2026 snapshot contains 1,002
-  complete feature-and-target rows, starting on 19 September 2022. These all
-  fall in the proposed test period (2021 onward), with none in training
-  (2008-2018) or validation (2019-2020). **CapitaLand Investment remains included;
-  predictions from the pooled model would be for a stock absent from training.**
+- **CapitaLand Investment (`9CI.SI`): limited training history.** Available
+  downloaded history starts on 20 September 2021. Complete feature-and-target
+  rows start on 19 September 2022. With the revised training period ending in
+  2022 and boundary exclusions applied, the 5 December 2026 snapshot has only
+  **51 complete training rows**, plus 466 validation and 443 test rows.
+  Another 42 complete rows are labelled `gap`. **CapitaLand Investment remains
+  included; the pooled model can also learn from other stocks' longer histories.**
 
 ## Current tickers
 
@@ -143,12 +142,14 @@ must respect missing trading days and the relevant validity flags.
 ## What to add later
 
 1. Review data gaps and the limitations above.
-2. Add time splits: train 2008-2018, validation 2019-2020, test 2021 onward.
-   Exclude rows whose forward targets cross into the following period.
-3. Train baselines and compare models with and without market features.
-4. Add Supabase, serving, and the economic backtest later.
+2. Train baselines and compare models with and without market features.
+3. Add Supabase, serving, and the economic backtest later.
 
 ## Run locally (PowerShell)
+
+**Flow: Download -> Clean -> Features + target -> Split labels -> `panel.parquet`.**
+Run `download.py`, `clean.py`, `target.py`, then `splits.py` in that order.
+`target.py` calls `features.py` automatically; do not run `features.py` separately.
 
 Create the environment once:
 
@@ -157,13 +158,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Download, clean, then build features and target. Replace the example date with
+Download, clean, build features and target, then label splits. Replace the example date with
 your download folder's date. Skip downloading to reuse an existing snapshot:
 
 ```powershell
 .\.venv\Scripts\python.exe download.py
 .\.venv\Scripts\python.exe clean.py data/raw/2026-12-05
 .\.venv\Scripts\python.exe target.py data/cleaned/2026-12-05
+.\.venv\Scripts\python.exe splits.py data/processed/2026-12-05
 ```
 
 Change `TICKERS` and `START_DATE` at the top of `download.py` when needed.
@@ -212,13 +214,33 @@ produces a missing volume ratio.
 
 Each volatility calculation needs a full window of usable returns. Incomplete
 windows stay missing, including the final 21 rows' targets for each stock.
-Rows are retained for inspection; training splits and selection are not yet
-implemented. These files do not download data or train a model.
+Rows are retained for inspection; model-specific feature selection is not yet
+implemented. Feature, target, and split scripts work offline and do not train models.
 
 The 5 December 2026 output has 133,705 stock-date rows, including 80,088 with all
-features and target finite (including optional volume). After calculating the
-proposed split-boundary exclusions, 78,870 remain; those exclusions are not yet
-saved. These counts include Thai Beverage and do not resolve its data issue.
+features and target finite (including optional volume). Under the revised split,
+78,828 of these are labelled train, validation, or test; 1,260 are labelled gap.
+These counts include Thai Beverage and do not resolve its data issue.
+
+## Time splits
+
+`splits.py` reads the full `features_and_target.parquet`, calls `add_splits()`,
+and saves `panel.parquet` beside it. All original columns and rows are retained;
+only the `split` column is added. Run before filtering any missing features or
+targets, so the next 21 stock sessions can be identified correctly.
+
+| Label | Rule | All rows | All features + target finite |
+|---|---|---:|---:|
+| `train` | Through 2022, with target ending before 2023 | 100,557 | 51,558 |
+| `validation` | 2023-2024, with target ending before 2025 | 14,400 | 13,980 |
+| `test` | 2025 onward, with a target | 13,620 | 13,290 |
+| `gap` | Target extends into the next split | 1,260 | 1,260 |
+| `no_target` | Target is missing, regardless of date | 3,868 | 0 |
+
+Counts are for the 5 December 2026 snapshot. Each model selects its required
+finite inputs within a split; missing unused features do not disqualify a row.
+Exclude `gap` and `no_target` from fitting and scoring. Fit on training data,
+choose settings on validation data, and reserve testing for final evaluation.
 
 Run the offline tests with:
 
