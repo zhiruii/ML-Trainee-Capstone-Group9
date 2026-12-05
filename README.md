@@ -1,8 +1,8 @@
 ﻿# A VIX for Singapore Stocks
 
 We are preparing historical data to predict individual Singapore stocks'
-future volatility. Downloading and cleaning are implemented. Features, targets,
-and models come next.
+future volatility. Downloading, cleaning, and the core volatility features and
+target are implemented. Additional features and models come next.
 
 ## Current tickers
 
@@ -111,7 +111,7 @@ For example, if DBS has Monday and Wednesday prices but Tuesday is a missing
 trading day, cleaning inserts Tuesday with missing prices, `is_observed=False`,
 `is_session=True`, `valid_close=False`, and `valid_volume=False`.
 
-This is **not yet a feature table**. Singapore and US instruments keep their own
+This cleaned table is **not the feature table**. Singapore and US instruments keep their own
 dates; they do not get a shared row for every calendar day. Later calculations
 must respect missing trading days and the relevant validity flags.
 
@@ -119,8 +119,9 @@ must respect missing trading days and the relevant validity flags.
 
 1. Confirm the stock universe and add the remaining 26 STI stock tickers if we
    use all 30 constituents. Decide how historical membership will be handled.
-2. Compute returns and the proposed 1-, 5-, 21-, and 63-day volatility features,
-   plus the next-21-trading-day volatility target.
+2. Add the remaining proposed features: downside and range volatility, longer
+   returns, drawdown, and market inputs. Core volatility features and the target
+   are computed separately as described below.
 3. Match US inputs to Singapore prediction dates using only information available
    at prediction time, then train and compare baseline models.
 4. Store the agreed historical data and predictions in Supabase when needed.
@@ -144,6 +145,41 @@ download folder's date:
 ```
 
 Change `TICKERS` and `START_DATE` at the top of `download.py` when needed.
+
+## Core features and target
+
+Run this after cleaning, using the cleaned snapshot folder:
+
+```powershell
+.\.venv\Scripts\python.exe target.py data/cleaned/2026-12-03
+```
+
+Execution starts at the bottom of `target.py`. It reads the cleaned prices,
+calls `build_features()` in `features.py`, then calls `add_target()` and saves
+`data/processed/YYYY-MM-DD/features_and_target.parquet`.
+
+One output row represents one Singapore stock on one reference trading day.
+The original cleaned columns are kept, with these additions:
+
+| Column | Meaning |
+|---|---|
+| `daily_return` | Log of today's usable close divided by the previous trading day's usable close |
+| `rv_1`, `rv_5`, `rv_21`, `rv_63` | Realised volatility over the latest 1, 5, 21, or 63 trading-day returns, including today |
+| `target` | Realised volatility over the next 21 trading-day returns, excluding today |
+
+Volatility uses the proposal's squared-return formula, annualised with 252
+trading days and expressed as a percentage. For example, `20` means 20%.
+
+Only `.SI` stocks are included at this stage. Index inputs will be added later.
+Unexpected dates are excluded before calculations. Missing trading-day rows
+stay in place, and unusable closes are treated as missing. Prices are never
+filled, so a return cannot bridge a missing trading day.
+
+Each volatility calculation needs a full window of usable returns. Incomplete
+windows stay missing, including the final 21 rows' targets for each stock.
+Rows are retained for inspection; training splits and selection are not yet
+implemented. These files do not download data or train a model.
+
 Run the offline tests with:
 
 ```powershell
