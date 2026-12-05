@@ -13,8 +13,7 @@ the target, and time split labels are implemented for 30 stocks. Models come nex
   approximately 172.55%. Dividend adjustments can explain differences between
   adjusted and unadjusted returns, but these magnitudes remain unresolved.
   Repeated jumps coincide with dividend dates and can distort return-based
-  features and forward volatility targets. **Thai Beverage remains included by
-  team decision; its adjusted-price history needs further investigation.**
+  features and forward volatility targets. **Thai Beverage remains included for now.**
   **Our feature calculations use the adjusted `close`, not the unadjusted close.**
   Unadjusted closes were inspected only for comparison during the investigation;
   they are not used as feature inputs. The comparison is recorded here as an
