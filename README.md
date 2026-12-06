@@ -2,7 +2,8 @@
 
 We are preparing historical data to predict individual Singapore stocks'
 future 21-trading-day volatility. Downloading, cleaning, all three feature groups,
-the target, and time split labels are implemented for 30 stocks. Models come next.
+the target, and time split labels are implemented for 30 stocks. Pooled HAR is
+implemented; GARCH and evaluation come next.
 
 ## Known data limitations (reviewed 5 December 2026)
 
@@ -13,7 +14,8 @@ the target, and time split labels are implemented for 30 stocks. Models come nex
   approximately 172.55%. Dividend adjustments can explain differences between
   adjusted and unadjusted returns, but these magnitudes remain unresolved.
   Repeated jumps coincide with dividend dates and can distort return-based
-  features and forward volatility targets. **Thai Beverage remains included for now.**
+  features and forward volatility targets. **Thai Beverage remains included by
+ for now.**
   **Our feature calculations use the adjusted `close`, not the unadjusted close.**
   Unadjusted closes were inspected only for comparison during the investigation;
   they are not used as feature inputs. The comparison is recorded here as an
@@ -241,6 +243,21 @@ Counts are for the 5 December 2026 snapshot. Each model selects its required
 finite inputs within a split; missing unused features do not disqualify a row.
 Exclude `gap` and `no_target` from fitting and scoring. Fit on training data,
 choose settings on validation data, and reserve testing for final evaluation.
+
+## Pooled HAR baseline
+
+```powershell
+.\.venv\Scripts\python.exe -m models.har data/processed/2026-12-05
+```
+
+Reads `panel.parquet`, excludes Thai Beverage, and fits one scikit-learn `LinearRegression`
+using `rv_1`, `rv_5`, and `rv_21` on complete training rows only. Other missing
+features do not exclude a row. CapitaLand remains included. Saves validation
+forecasts to `data/predictions/2026-12-05/har.parquet` with date, ticker, split,
+target, model, and prediction. Predictions are annualised percentages with a
+minimum of `0.000001`; test forecasts and scores are not generated.
+
+## Existing tests
 
 Run the offline tests with:
 
