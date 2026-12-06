@@ -1,4 +1,7 @@
 yfinance
+numpy
 pandas
 pyarrow
 exchange_calendars>=4.13
+scikit-learn
+arch
