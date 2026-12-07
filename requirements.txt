@@ -5,3 +5,5 @@ pyarrow
 exchange_calendars>=4.13
 scikit-learn
 arch
+xgboost>=3.0
+matplotlib
