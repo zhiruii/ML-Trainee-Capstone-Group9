@@ -1,9 +1,9 @@
 ﻿# A VIX for Singapore Stocks
 
-We are preparing historical data to predict individual Singapore stocks'
-future 21-trading-day volatility. Downloading, cleaning, all three feature groups,
-the target, and time split labels are implemented for 30 stocks. Pooled HAR is
-implemented; GARCH and evaluation come next.
+We predict individual Singapore stocks' next 21-trading-day volatility.
+The pipeline covers 30 stocks; modelling uses 29, excluding Thai Beverage.
+HAR, GARCH, three XGBoost variants, test evaluation and an economic simulation
+are implemented.
 
 ## Known data limitations (reviewed 5 December 2026)
 
@@ -14,12 +14,12 @@ implemented; GARCH and evaluation come next.
   approximately 172.55%. Dividend adjustments can explain differences between
   adjusted and unadjusted returns, but these magnitudes remain unresolved.
   Repeated jumps coincide with dividend dates and can distort return-based
-  features and forward volatility targets. **Thai Beverage remains included by
- for now.**
+  features and forward volatility targets. **Thai Beverage stays in the data
+  but is excluded from modelling.**
   **Our feature calculations use the adjusted `close`, not the unadjusted close.**
   Unadjusted closes were inspected only for comparison during the investigation;
   they are not used as feature inputs. The comparison is recorded here as an
-  unresolved data discrepancy, and no exclusion or correction has been applied.
+  unresolved data discrepancy; no price correction has been applied.
 
 - **CapitaLand Investment (`9CI.SI`): limited training history.** Available
   downloaded history starts on 20 September 2021. Complete feature-and-target
@@ -144,8 +144,8 @@ must respect missing trading days and the relevant validity flags.
 ## What to add later
 
 1. Review data gaps and the limitations above.
-2. Train baselines and compare models with and without market features.
-3. Add Supabase, serving, and the economic backtest later.
+2. Consider walk-forward evaluation with scheduled retraining.
+3. Add Supabase and serving later.
 
 ## Run locally (PowerShell)
 
@@ -216,8 +216,8 @@ produces a missing volume ratio.
 
 Each volatility calculation needs a full window of usable returns. Incomplete
 windows stay missing, including the final 21 rows' targets for each stock.
-Rows are retained for inspection; model-specific feature selection is not yet
-implemented. Feature, target, and split scripts work offline and do not train models.
+Rows are retained for inspection; each model selects its required inputs.
+Feature, target, and split scripts work offline and do not train models.
 
 The 5 December 2026 output has 133,705 stock-date rows, including 80,088 with all
 features and target finite (including optional volume). Under the revised split,
@@ -282,16 +282,91 @@ weight (20 or 100) are chosen by validation QLIKE, with early stopping on
 validation after 200 rounds without improvement. Deeper trees (6 or 8) improved
 validation QLIKE by only about 1%, so the proposal's shallow trees were kept.
 
-Forecasts are annualised percentages, saved to `data/predictions/2026-12-05/` in
-the same format as `har.parquet`, so `evaluate.py` can score them. The main model
-is saved to `data/models/2026-12-05/xgboost.json`. Test forecasts and scores are
-not generated. Training takes about three minutes.
+Training scripts save validation forecasts to `data/predictions/2026-12-05/`.
+All three XGBoost models are saved as JSON files in `data/models/2026-12-05/`.
+HAR is saved as `har.joblib`; `garch.joblib` contains the 29 stock models.
+Training XGBoost takes about three minutes.
 
-Run `models.xgb_report` after `models.har`, `models.garch` and `models.xgb`. It
-scores every model with `evaluate.py` on the forecasts they all share, reports
-calm and stressed days (VIX above 25) separately, and runs a Diebold-Mariano test
-of XGBoost against each baseline. It writes the tables to `data/reports/xgboost.md`
-and the figures to `data/reports/xgboost/`.
+Running `evaluate.py` prints validation QLIKE and RMSE for HAR and GARCH only.
+Its metric functions are also reused by XGBoost training and validation reporting.
+Run `models.xgb_report` after the three training scripts to compare all five
+models on shared validation rows, including calm/stressed days and DM tests.
+It writes `data/reports/xgboost.md` and graphs in `data/reports/xgboost/`.
+
+## Test performance
+
+Models are fitted on training data through 2022. XGBoost settings are selected
+using validation data from 2023-2024; validation is not added to fitting.
+`models.test_forecasts` loads the five saved models without retraining and saves
+their test predictions as Parquet files. `models.test_report` reads those files
+and compares predictions with the actual targets using QLIKE and RMSE, plus
+calm/stressed results and DM tests. GARCH updates its running volatility estimate
+using observed returns, while its fitted parameters stay fixed.
+
+All five models use the same 13,166 test rows: 29 stocks over 454 dates,
+2 January 2025 to 21 October 2026. Lower QLIKE and RMSE are better;
+RMSE is in annualised volatility percentage points.
+
+| Model | QLIKE | RMSE |
+|---|---:|---:|
+| GARCH | **0.328812** | 9.480 |
+| XGBoost: stock only | 0.337449 | **9.139** |
+| XGBoost: stock + STI | 0.346222 | 9.998 |
+| XGBoost: all features | 0.340447 | 9.926 |
+| HAR | 0.366577 | 9.436 |
+
+GARCH has the best QLIKE; stock-only XGBoost has the best RMSE. No XGBoost
+variant shows a statistically significant QLIKE improvement over GARCH.
+Stock-only XGBoost improves QLIKE over HAR with nominal DM p = 0.011
+(before adjusting for the six comparisons). Adding market features does not
+improve overall test scores over stock-only XGBoost.
+
+```powershell
+.\.venv\Scripts\python.exe -m models.test_forecasts data/processed/2026-12-05
+.\.venv\Scripts\python.exe -m models.test_report data/processed/2026-12-05
+```
+
+Predictions: `data/predictions/2026-12-05/test/`.
+[Full report](data/reports/xgboost_test.md), including calm/stressed results and
+DM tests. Graphs: `data/reports/xgboost_test/`.
+
+## Economic test
+
+All five models follow one rule: start with $1,000 per stock ($29,000 total),
+and invest `min(1, 18.28 / predicted volatility)` in that stock. Predictions use
+annualised percentage units. The 18.28% reference comes from the median across
+stocks of their median training-period `rv_21`. Trade at the next session's open;
+keep remaining cash with its ticker. No borrowing, trading fees or cash interest.
+Fractional shares are allowed. Buy-and-hold buys once and keeps the shares.
+
+Use the combined daily account values to calculate:
+
+- **Total return:** percentage gain or loss over the test period.
+- **Maximum drawdown:** largest percentage fall from an earlier account peak.
+- **Profitable days:** percentage of daily changes that are positive; flat days
+  remain in the denominator.
+
+| Strategy | Total return | Maximum drawdown | Profitable days |
+|---|---:|---:|---:|
+| XGBoost: all features | 27.91% | **7.92%** | 56.29% |
+| XGBoost: stock + STI | 26.22% | 8.59% | 56.73% |
+| XGBoost: stock only | 29.83% | 8.93% | 56.07% |
+| GARCH | 27.80% | 9.06% | **57.17%** |
+| HAR | 28.18% | 9.67% | 56.07% |
+| Buy-and-hold | **35.36%** | 12.20% | 56.29% |
+
+Buy-and-hold earns more, but every model-based strategy has a smaller drawdown.
+Holding cash also reduces risk, so this alone does not prove better forecasting.
+This is a follow-up simulation designed after inspecting the test results,
+without trading costs; it does not establish real-world profitability.
+The USD-quoted stocks use their own quoted returns, without SGD currency conversion.
+
+```powershell
+.\.venv\Scripts\python.exe -m models.economic_test data/processed/2026-12-05
+```
+
+[Economic report](data/reports/economic_test.md) and
+[account-value graph](data/reports/economic_test/account_value.png).
 
 ## Existing tests
 
