@@ -257,6 +257,42 @@ forecasts to `data/predictions/2026-12-05/har.parquet` with date, ticker, split,
 target, model, and prediction. Predictions are annualised percentages with a
 minimum of `0.000001`; test forecasts and scores are not generated.
 
+## XGBoost
+
+```powershell
+.\.venv\Scripts\python.exe -m models.xgb data/processed/2026-12-05
+.\.venv\Scripts\python.exe -m models.xgb_report data/processed/2026-12-05
+```
+
+`models.xgb` reads `panel.parquet` and fits three pooled XGBoost models on the
+same rows as pooled HAR: Thai Beverage excluded, and `rv_1`, `rv_5`, `rv_21` and
+`target` finite. Other missing features stay missing; XGBoost handles them. Each
+model adds one feature group, so comparing them shows what the STI and the US
+market data add:
+
+| Model | Adds | Validation forecasts |
+|---|---|---|
+| `xgboost_stock` | Stock history: `rv_1`, `rv_5`, `rv_21`, `rv_63`, `range_vol_21`, `down_vol_21`, `ret_5`, `ret_21`, `drawdown_252`, `vol_ratio_21` | `xgboost_stock.parquet` |
+| `xgboost_stock_sti` | STI: `sti_rv_5`, `sti_rv_21`, `sti_drawdown_252` | `xgboost_stock_sti.parquet` |
+| `xgboost` (main) | US market: `vix`, `fear_premium`, `spx_ret_1` | `xgboost.parquet` |
+
+Each model is fitted to variance (`target` squared) with XGBoost's gamma
+objective, whose loss equals QLIKE. Tree depth (2, 3 or 4) and minimum leaf
+weight (20 or 100) are chosen by validation QLIKE, with early stopping on
+validation after 200 rounds without improvement. Deeper trees (6 or 8) improved
+validation QLIKE by only about 1%, so the proposal's shallow trees were kept.
+
+Forecasts are annualised percentages, saved to `data/predictions/2026-12-05/` in
+the same format as `har.parquet`, so `evaluate.py` can score them. The main model
+is saved to `data/models/2026-12-05/xgboost.json`. Test forecasts and scores are
+not generated. Training takes about three minutes.
+
+Run `models.xgb_report` after `models.har`, `models.garch` and `models.xgb`. It
+scores every model with `evaluate.py` on the forecasts they all share, reports
+calm and stressed days (VIX above 25) separately, and runs a Diebold-Mariano test
+of XGBoost against each baseline. It writes the tables to `data/reports/xgboost.md`
+and the figures to `data/reports/xgboost/`.
+
 ## Existing tests
 
 Run the offline tests with:
