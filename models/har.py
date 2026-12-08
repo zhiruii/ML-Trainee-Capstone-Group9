@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
@@ -40,6 +41,10 @@ if __name__ == "__main__":
     validation = rows.loc[rows["split"].eq("validation")]
 
     model = fit_har(training)
+    model_dir = PROJECT_DIR / "data" / "models" / args.snapshot.name
+    model_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, model_dir / "har.joblib")
+
     result = validation[["date", "ticker", "split", "target"]].copy()
     result["model"] = "har_pooled"
     result["prediction"] = predict_har(validation, model)

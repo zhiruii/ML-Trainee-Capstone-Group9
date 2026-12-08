@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from arch import arch_model
@@ -73,11 +74,13 @@ if __name__ == "__main__":
     panel = pd.read_parquet(args.snapshot / "panel.parquet")
     stocks = panel.loc[panel["ticker"].ne("Y92.SI") & (panel["date"] < TEST_START)]
     tables = []
+    garch_models = {}
     for ticker, stock in stocks.groupby("ticker", sort=True):
         stock = stock.sort_values("date")
         training = latest_training_section(stock)
         validation = stock.loc[stock["date"] >= VALIDATION_START]
         fitted = fit_garch(training)
+        garch_models[ticker] = fitted
 
         result = validation[["date", "ticker", "split", "target"]].copy()
         result["model"] = "garch_1_1"
@@ -87,6 +90,10 @@ if __name__ == "__main__":
         print(f"{ticker}: {len(training)} training returns; {len(result)} validation rows")
 
     predictions = pd.concat(tables, ignore_index=True)
+    model_dir = PROJECT_DIR / "data" / "models" / args.snapshot.name
+    model_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(garch_models, model_dir / "garch.joblib")
+
     output_dir = PROJECT_DIR / "data" / "predictions" / args.snapshot.name
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "garch.parquet"

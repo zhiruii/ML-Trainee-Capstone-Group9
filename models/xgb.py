@@ -98,6 +98,8 @@ if __name__ == "__main__":
         result.to_parquet(output_dir / f"{name}.parquet", index=False)
         if name == MAIN_MODEL:
             model.save_model(model_dir / "xgboost.json")
+        else:
+            model.save_model(model_dir / f"{name}.json")
         print(f"{name}: validation QLIKE {qlike:.4f}, {model.num_boosted_rounds()} trees, {settings}")
 
     print(f"Predictions: {output_dir}")
