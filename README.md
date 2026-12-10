@@ -1,5 +1,7 @@
 # A VIX for Singapore Stocks
 
+**Live dashboard: https://sti-volatility.vercel.app** · updated after every SGX close.
+
 We predict individual Singapore stocks' next 21-trading-day volatility.
 The pipeline covers 30 stocks; modelling uses 29, excluding Thai Beverage.
 HAR, GARCH, three XGBoost variants, test evaluation and an economic simulation
@@ -446,8 +448,10 @@ Outputs: `engine/out/backtest_summary.csv`, `backtest_values.csv`, `market_agent
   It treats a Singapore "session" with no usable SG closes at all as a holiday (e.g. 23 Nov 2026, listed
   by the XSES calendar). The research snapshot still contains that empty session.
 - `pipeline/upload_results.py`: uploads test metrics, backtests and market results for the dashboard.
-- `web/`: Vercel project with the API (`/api/forecasts/latest`, `/api/forecast/{ticker}`,
-  `/api/history/{ticker}`, `/api/research`) and a plain HTML dashboard. Vercel only reads Supabase.
+- `web/`: Vercel project, deployed at https://sti-volatility.vercel.app. A React + TypeScript dashboard
+  (Vite, Tailwind, Recharts) with forecasts, model accuracy, backtest and prediction-market tabs, and
+  the API `/api/forecasts/latest`, `/api/forecast/{ticker}`, `/api/history/{ticker}`, `/api/research` and
+  `/api/backtest-values`. Vercel only reads Supabase. Run locally with `cd web && npm install && npm run dev`.
 
 One-time setup:
 
