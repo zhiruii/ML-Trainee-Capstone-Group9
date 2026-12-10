@@ -23,6 +23,13 @@ are implemented.
   they are not used as feature inputs. The comparison is recorded here as an
   unresolved data discrepancy; no price correction has been applied.
 
+- **Pre-2008 SGX data is coarser.** The 10 December 2026 snapshot starts in 2000. Yahoo has stock
+  history from 2000 for 15 stocks; the rest start between 2004 and 2021 (CapitaLand Investment: 2021).
+  In 2000-2007 the large banks (DBS, OCBC, UOB) show no price change on 17-22% of days, against 3-5%
+  since 2008, consistent with larger tick sizes and thinner trading. This lowers measured volatility in
+  that era; the training-window study tests whether the extra years help. Free daily data for STI
+  stocks before 2000 is not available (STI index: from December 1987; VIX: from 1990).
+
 - **CapitaLand Investment (`9CI.SI`): limited training history.** Available
   downloaded history starts on 20 September 2021. Complete feature-and-target
   rows start on 19 September 2022. With the revised training period ending in
@@ -52,7 +59,7 @@ constituents throughout history introduces survivorship bias.
 **`download.py` collects and saves the source data.** It downloads daily OHLC
 (open, high, low, close) and volume from Yahoo Finance through yfinance, including
 VIX. Prices are adjusted by yfinance for corporate actions. The requested history
-starts on `2008-01-01` and excludes the current Singapore date; each ticker returns
+starts on `2000-01-01` (it was `2008-01-01` up to the 5 December 2026 snapshot) and excludes the current Singapore date; each ticker returns
 the observations available for that period.
 
 A successful run saves these files in `data/raw/YYYY-MM-DD/`:

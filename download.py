@@ -23,7 +23,7 @@ TICKERS = [
     "S63.SI", "Y92.SI", "U14.SI", "V03.SI", "F34.SI", "BS6.SI",
     "^STI", "^VIX", "^GSPC",
 ]
-START_DATE = "2008-01-01"
+START_DATE = "2000-01-01"
 MAX_ATTEMPTS = 3
 RETRY_SECONDS = 2
 RAW_DIR = Path(__file__).resolve().parent / "data" / "raw"
