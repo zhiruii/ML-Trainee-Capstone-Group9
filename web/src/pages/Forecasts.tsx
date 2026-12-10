@@ -97,7 +97,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
           </div>
         </Card>
 
-        <div className="xl:col-span-2 space-y-6">
+        <div className="xl:col-span-2 flex flex-col gap-6">
           <Card title={sel ? sel.name : "History"} subtitle={sel ? `${sel.ticker} · forecasts vs realised volatility` : undefined}
                 badge={sel && <span className={`pill pill-${riskBand(sel.prediction).tone}`}>{sel.prediction.toFixed(1)}%</span>}>
             {history.loading ? <Skeleton className="h-64" /> : history.error ? <ErrorNote message={history.error} /> : (
@@ -124,8 +124,8 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
             </p>
           </Card>
 
-          <Card title="Forecast change" subtitle="Forecast minus the last 21 days' realised volatility (points).">
-            <ResponsiveContainer width="100%" height={300}>
+          <Card className="flex-1 flex flex-col" title="Forecast change" subtitle="Forecast minus the last 21 days' realised volatility (points).">
+            <div className="flex-1 min-h-[300px] relative"><div className="absolute inset-0"><ResponsiveContainer width="100%" height="100%">
               <BarChart data={[...rows].sort((a, b) => (b.change ?? 0) - (a.change ?? 0))} margin={{ left: -18 }}>
                 <CartesianGrid vertical={false} stroke={c.grid} />
                 <XAxis dataKey="ticker" hide />
@@ -140,6 +140,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            </div></div>
           </Card>
         </div>
       </div>

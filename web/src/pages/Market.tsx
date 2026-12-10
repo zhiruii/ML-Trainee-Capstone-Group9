@@ -31,8 +31,8 @@ export default function Market({ research }: { research: { data?: Research; erro
       <Card title="How the market works"
             subtitle="Every 21 sessions each stock lists a binary contract: “Will realised 21-day volatility exceed this stock's normal level?” It pays $1 if yes. Each model is a trading agent that prices the contract from its own forecast and quotes in a C++ price-time priority order book. P&L is zero-sum, so profit means a model's forecasts carried information the others lacked.">
         <div className="grid gap-6 xl:grid-cols-2">
-          <div>
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Agent P&amp;L ($)</h3>
+          <div className="chart-panel">
+            <h3 className="chart-panel-title">Agent P&amp;L ($)</h3>
             <ResponsiveContainer width="100%" height={480}>
               <BarChart data={agents} layout="vertical" margin={{ left: 12, right: 24 }}>
                 <CartesianGrid horizontal={false} stroke={c.grid} />
@@ -46,8 +46,8 @@ export default function Market({ research }: { research: { data?: Research; erro
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div>
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Calibration vs profit</h3>
+          <div className="chart-panel">
+            <h3 className="chart-panel-title">Calibration vs profit</h3>
             <ResponsiveContainer width="100%" height={480}>
               <ScatterChart margin={{ left: 0, right: 16, top: 8, bottom: 24 }}>
                 <CartesianGrid stroke={c.grid} />
