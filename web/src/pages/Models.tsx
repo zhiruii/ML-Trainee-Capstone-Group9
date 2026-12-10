@@ -1,0 +1,93 @@
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Award, Target, TrendingDown } from "lucide-react";
+import { Card } from "../components/Card";
+import { StatCard } from "../components/StatCard";
+import { ChartTooltip } from "../components/ChartTooltip";
+import { ErrorNote, Skeleton } from "../components/Skeleton";
+import { fmt, label, Research, shortDate } from "../api";
+import { useThemeColors } from "../hooks";
+
+const FAMILY = (m: string) => (m.includes("xgboost") ? "ml" : ["garch", "har", "har_stock", "walkforward_har"].includes(m) ? "stat" : "simple");
+
+export default function Models({ research }: { research: { data?: Research; error?: string; loading: boolean } }) {
+  const c = useThemeColors();
+  if (research.error) return <ErrorNote message={research.error} />;
+  if (research.loading || !research.data) return <Skeleton className="h-96" />;
+  const metrics = [...research.data.metrics].sort((a, b) => a.qlike - b.qlike);
+  const bestQ = metrics[0];
+  const bestR = [...metrics].sort((a, b) => a.rmse - b.rmse)[0];
+  const garch = metrics.find((m) => m.model === "garch");
+  const xgb = metrics.find((m) => m.model === "xgboost");
+  const colour = { ml: c.blue, stat: c.brown, simple: c.faint };
+  const chartData = metrics.map((m) => ({ ...m, name: label(m.model) }));
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="Lowest QLIKE" value={fmt(bestQ.qlike, 3)} accent="brown" icon={<Award className="w-4 h-4" />}
+                  sub={`${label(bestQ.model)} · the proposal's main metric`} />
+        <StatCard label="Lowest RMSE" value={`${fmt(bestR.rmse, 2)} pts`} accent="blue" icon={<Target className="w-4 h-4" />}
+                  sub={label(bestR.model)} />
+        <StatCard label="XGBoost vs GARCH" value={garch && xgb ? `${(((xgb.qlike - garch.qlike) / garch.qlike) * 100).toFixed(1)}%` : "—"}
+                  accent="amber" icon={<TrendingDown className="w-4 h-4" />}
+                  sub="QLIKE change; not statistically significant (DM test)" />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Card title="QLIKE on unseen test data" subtitle="2 Jan 2025 – 21 Oct 2026 · 13,166 stock-days · lower is better">
+          <ResponsiveContainer width="100%" height={380}>
+            <BarChart data={chartData} layout="vertical" margin={{ left: 12, right: 24 }}>
+              <CartesianGrid horizontal={false} stroke={c.grid} />
+              <XAxis type="number" domain={[0, "auto"]} stroke={c.border} />
+              <YAxis type="category" dataKey="name" width={170} stroke={c.border} interval={0} />
+              <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => v.toFixed(4)} />} />
+              <Bar dataKey="qlike" name="QLIKE" radius={[0, 5, 5, 0]} barSize={16}>
+                {chartData.map((m) => <Cell key={m.model} fill={colour[FAMILY(m.model)]} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <span className="pill pill-blue">Machine learning</span>
+            <span className="pill pill-brown">Statistical (GARCH, HAR)</span>
+            <span className="pill pill-neutral">Simple baselines</span>
+          </div>
+        </Card>
+
+        <Card title="Accuracy table" subtitle="RMSE is in annualised volatility points.">
+          <table className="data-table">
+            <thead><tr><th>Model</th><th>QLIKE</th><th>RMSE</th><th>Stock-days</th></tr></thead>
+            <tbody>
+              {metrics.map((m, i) => (
+                <tr key={m.model}>
+                  <td className="flex items-center gap-2">
+                    {i === 0 && <span className="pill pill-green">Best</span>}{label(m.model)}
+                  </td>
+                  <td className={i === 0 ? "font-extrabold text-[var(--emerald)]" : ""}>{fmt(m.qlike, 4)}</td>
+                  <td className={m.model === bestR.model ? "font-extrabold text-[var(--emerald)]" : ""}>{fmt(m.rmse, 2)}</td>
+                  <td>{m.rows.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+
+      <Card title="Live track record" subtitle="Forecasts logged daily before outcomes are known, scored once their 21-session window passes."
+            badge={<span className="pill pill-amber"><span className="dot dot-amber animate-pulse-soft" />Live</span>}>
+        <table className="data-table">
+          <thead><tr><th>Model</th><th>Scored forecasts</th><th>Live QLIKE</th><th>Last scored</th></tr></thead>
+          <tbody>
+            {research.data.live.map((l) => (
+              <tr key={l.model}>
+                <td>{label(l.model)}</td>
+                <td>{l.scored.toLocaleString()}</td>
+                <td>{fmt(l.qlike, 4)}</td>
+                <td>{l.last_scored_date ? shortDate(l.last_scored_date) : "Pending"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </div>
+  );
+}
