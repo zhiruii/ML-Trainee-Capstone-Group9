@@ -35,7 +35,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-[var(--border)] bg-[var(--panel)]/80 backdrop-blur sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[var(--brown)] text-white grid place-items-center font-serif font-extrabold text-sm">SV</div>
             <div>
@@ -57,7 +57,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-6 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">STI Volatility Outlook</h1>

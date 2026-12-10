@@ -66,6 +66,9 @@ export const fmt = (x: number | null | undefined, digits = 2) => (x == null ? "â
 /** Axis ticks: "Oct 2026". */
 export const axisDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { month: "short", year: "numeric" });
+/** Short-range axis ticks: "9 Oct". */
+export const dayMonth = (iso: string) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short" });
 /** Labels and tooltips: "9 Dec 2026". */
 export const shortDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
