@@ -56,6 +56,19 @@ class Supabase:
                           prefer="resolution=merge-duplicates,return=minimal")
         return len(rows)
 
+    def select_all(self, path: str, page: int = 1000) -> list[dict]:
+        """Every row of a PostgREST query (it returns at most 1,000 rows per request)."""
+        rows, start = [], 0
+        while True:
+            headers = {"apikey": self.key, "Authorization": f"Bearer {self.key}", "Range": f"{start}-{start + page - 1}"}
+            request = urllib.request.Request(f"{self.url}/rest/v1/{path}", headers=headers)
+            with urllib.request.urlopen(request, timeout=60) as response:
+                batch = json.loads(response.read())
+            rows += batch
+            if len(batch) < page:
+                return rows
+            start += page
+
     def insert(self, table: str, row: dict) -> dict:
         result = self._request("POST", table, {k: _clean(v) for k, v in row.items()}, prefer="return=representation")
         return result[0] if result else {}

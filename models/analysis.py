@@ -35,6 +35,7 @@ ALL_MODELS = {
     "xgboost_stock": "XGBoost: stock", "xgboost_stock_sti": "XGBoost: stock + STI",
     "xgboost": "XGBoost: stock + STI + US", "xgboost_crypto": "XGBoost: + crypto",
     "walkforward_har": "HAR pooled, walk-forward", "walkforward_xgboost_stock": "XGBoost stock, walk-forward",
+    "walkforward_xgboost_best": "XGBoost, walk-forward since 2008", "walkforward_har_best": "HAR, walk-forward since 2000",
 }
 EXTERNAL_FACTORS = ["vix", "fear_premium", "spx_ret_1", "sti_rv_21", "sti_drawdown_252"] + CRYPTO_FEATURES
 

@@ -460,6 +460,22 @@ hurts. Volatility also reacts faster to recent shocks than it used to (weekly HA
 before 2000, 0.34-0.38 since), consistent with electronic and high-frequency trading. The STI models
 should therefore train on roughly the last two decades, which matches the SG window study.
 
+## Production models (retrained with the best windows)
+
+```bash
+.venv/bin/python -m models.production data/processed/2026-12-10
+```
+
+Following the window studies, the deployed XGBoost is trained on all rows since 2008 and the pooled HAR
+on all rows since 2000, each up to the last 21-session target that has ended (20 November 2026). They are
+saved in `data/models/2026-12-10/` (`production.json` records the windows and row counts) and used by
+`pipeline/daily.py`. The best walk-forward versions also join the test comparison and the prediction
+market: XGBoost walk-forward since 2008 has QLIKE 0.332 and the best Brier score in the market (0.214).
+HAR since 2000 improves from 0.367 to 0.349.
+
+The daily job never rewrites a logged forecast. Stored rows keep their prediction and model version and
+only gain realised volatility and QLIKE, so the live record stays honest across model changes.
+
 ## C++ engine: backtester and volatility prediction market
 
 ```bash
