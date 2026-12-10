@@ -421,6 +421,32 @@ volatility, because that signal is already captured by VIX and STI. Walk-forward
 best XGBoost variant: stock-only XGBoost refitted every January reaches QLIKE 0.331 (GARCH 0.329, no
 significant difference) with the lowest RMSE of any model (8.97), and beats pooled HAR (DM p = 0.001).
 
+## Training-window study
+
+```bash
+.venv/bin/python -m models.window_study data/processed/2026-12-10
+cd engine && ./build/volengine all data_windows out_windows && cd ..
+.venv/bin/python -m models.window_study data/processed/2026-12-10 --skip-fit   # adds engine results
+```
+
+Pooled HAR and the main XGBoost model are refitted every January from 2019 to 2026 with five training
+windows: the last 3, 5 or 10 years, everything since 2008, or everything since 2000. The window is
+chosen on 2019-2024 forecasts; 2025-2026 is a holdout. [Full report](data/reports/window_study.md).
+
+| Window | XGBoost QLIKE 2019-24 | XGBoost 2025-26 | HAR 2019-24 | HAR 2025-26 |
+|---|---:|---:|---:|---:|
+| 3 years | 0.404 | 0.356 | 0.412 | 0.373 |
+| 5 years | 0.389 | 0.349 | 0.402 | 0.367 |
+| 10 years | 0.356 | 0.336 | 0.402 | 0.369 |
+| Since 2008 | **0.341** | **0.332** | 0.379 | 0.367 |
+| Since 2000 | 0.342 | 0.344 | **0.357** | **0.349** |
+
+Longer windows win. Short rolling windows forecast worst, mainly in 2020, because they had not seen a
+crisis. XGBoost does best with data since 2008; adding the coarser 2000-2007 data slightly hurts it.
+The simpler HAR benefits from the extra crisis history. None of the holdout differences is
+statistically significant. In the prediction market every XGBoost window profits and every HAR window
+loses (10-year XGBoost earns the most).
+
 ## C++ engine: backtester and volatility prediction market
 
 ```bash
