@@ -43,7 +43,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
   }, [history.data]);
 
   if (latest.error) return <ErrorNote message={`Could not load forecasts: ${latest.error}`} />;
-  if (latest.loading) return <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div>;
+  if (latest.loading) return <div className="grid grid-cols-1 gap-6 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div>;
 
   const avg = rows.reduce((s, r) => s + r.prediction, 0) / Math.max(rows.length, 1);
   const top = rows[0];
@@ -55,7 +55,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="STI average forecast" value={`${avg.toFixed(1)}%`} accent="brown" icon={<Gauge className="w-4 h-4" />}
                   badge={<span className={`pill pill-${riskBand(avg).tone}`}>{riskBand(avg).label}</span>}
                   sub="Mean next-21-day volatility across 29 stocks" />
@@ -90,7 +90,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
               <Scatter isAnimationActive={false} dataKey="rv_21" name="Last 21 days" fill={c.ink} shape={(p: { cx?: number; cy?: number }) => <circle cx={p.cx} cy={p.cy} r={4.5} fill={c.ink} stroke={c.panel} strokeWidth={1.5} />} />
             </ComposedChart>
           </ResponsiveContainer>
-          <div className="flex flex-wrap gap-2 mt-3">
+          <div className="flex flex-wrap gap-2 mt-4">
             <span className="pill pill-green">Calm &lt; 20%</span>
             <span className="pill pill-amber">Elevated 20–30%</span>
             <span className="pill pill-rose">High ≥ 30%</span>
@@ -119,7 +119,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
                 </ComposedChart>
               </ResponsiveContainer>
             )}
-            <p className="text-xs text-[var(--ink-muted)] font-medium mt-2">
+            <p className="text-xs text-[var(--ink-muted)] font-medium mt-3">
               Realised volatility appears once each forecast's 21-session window has passed.
             </p>
           </Card>
@@ -152,7 +152,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
                 <input className="stock-input" style={{ paddingLeft: "2rem" }} placeholder="Search stock" value={query} onChange={(e) => setQuery(e.target.value)} />
               </label>
             }>
-        <div className="overflow-x-auto">
+        <div className="table-wrap">
           <table className="data-table min-w-[560px]">
             <thead><tr><th>Stock</th><th>Band</th><th>XGBoost</th><th>HAR</th><th>Last 21 days</th><th>Change</th></tr></thead>
             <tbody>

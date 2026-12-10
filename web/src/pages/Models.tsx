@@ -24,7 +24,7 @@ export default function Models({ research }: { research: { data?: Research; erro
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <StatCard label="Lowest QLIKE" value={fmt(bestQ.qlike, 3)} accent="brown" icon={<Award className="w-4 h-4" />}
                   sub={`${label(bestQ.model)} · the proposal's main metric`} />
         <StatCard label="Lowest RMSE" value={`${fmt(bestR.rmse, 2)} pts`} accent="blue" icon={<Target className="w-4 h-4" />}
@@ -35,8 +35,9 @@ export default function Models({ research }: { research: { data?: Research; erro
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Card title="QLIKE on unseen test data" subtitle="2 Jan 2025 – 21 Oct 2026 · 13,166 stock-days · lower is better">
-          <ResponsiveContainer width="100%" height={520}>
+        <Card className="flex flex-col" title="QLIKE on unseen test data" subtitle="2 Jan 2025 – 21 Oct 2026 · 13,166 stock-days · lower is better">
+          <div className="flex-1 min-h-[520px] relative"><div className="absolute inset-0">
+          <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} layout="vertical" margin={{ left: 12, right: 24 }}>
               <CartesianGrid horizontal={false} stroke={c.grid} />
               <XAxis type="number" domain={[0, "auto"]} stroke={c.border} />
@@ -47,7 +48,8 @@ export default function Models({ research }: { research: { data?: Research; erro
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <div className="flex flex-wrap gap-2 mt-2">
+          </div></div>
+          <div className="flex flex-wrap gap-2 mt-4">
             <span className="pill pill-blue">Machine learning</span>
             <span className="pill pill-brown">Statistical (GARCH, HAR)</span>
             <span className="pill pill-neutral">Simple baselines</span>
@@ -55,13 +57,15 @@ export default function Models({ research }: { research: { data?: Research; erro
         </Card>
 
         <Card title="Accuracy table" subtitle="RMSE is in annualised volatility points.">
-          <div className="overflow-x-auto"><table className="data-table min-w-[480px]">
+          <div className="table-wrap"><table className="data-table min-w-[480px]">
             <thead><tr><th>Model</th><th>QLIKE</th><th>RMSE</th><th>Stock-days</th></tr></thead>
             <tbody>
               {metrics.map((m, i) => (
                 <tr key={m.model}>
-                  <td className="flex items-center gap-2">
-                    {i === 0 && <span className="pill pill-green">Best</span>}{label(m.model)}
+                  <td>
+                    <span className="inline-flex items-center gap-2">
+                      {i === 0 && <span className="pill pill-green">Best</span>}{label(m.model)}
+                    </span>
                   </td>
                   <td className={i === 0 ? "font-extrabold text-[var(--emerald)]" : ""}>{fmt(m.qlike, 4)}</td>
                   <td className={m.model === bestR.model ? "font-extrabold text-[var(--emerald)]" : ""}>{fmt(m.rmse, 2)}</td>
@@ -75,7 +79,7 @@ export default function Models({ research }: { research: { data?: Research; erro
 
       <Card title="Live track record" subtitle="Forecasts logged daily before outcomes are known, scored once their 21-session window passes."
             badge={<span className="pill pill-amber"><span className="dot dot-amber animate-pulse-soft" />Live</span>}>
-        <table className="data-table">
+        <div className="table-wrap"><table className="data-table">
           <thead><tr><th>Model</th><th>Scored forecasts</th><th>Live QLIKE</th><th>Last scored</th></tr></thead>
           <tbody>
             {research.data.live.map((l) => (
@@ -87,7 +91,7 @@ export default function Models({ research }: { research: { data?: Research; erro
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </Card>
     </div>
   );

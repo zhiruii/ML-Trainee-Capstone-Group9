@@ -171,6 +171,9 @@ body.institutional-app {
 }
 .data-table td { text-align: right; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle); font-weight: 600; }
 .data-table th:first-child, .data-table td:first-child { text-align: left; }
+/* Pull tables out by the cell padding so their text lines up with the card title above. */
+.table-wrap { margin-left: -0.75rem; margin-right: -0.75rem; overflow-x: auto; }
+.data-table th.col-rank, .data-table td.col-rank { width: 3rem; text-align: left; }
 .data-table tbody tr { transition: background 0.12s ease; }
 .data-table tbody tr:hover { background: var(--panel-hover); }
 .data-table tr.row-selected { background: var(--brown-light); }

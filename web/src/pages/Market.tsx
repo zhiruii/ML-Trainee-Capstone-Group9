@@ -20,7 +20,7 @@ export default function Market({ research }: { research: { data?: Research; erro
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <StatCard label="Top trader" value={`+$${winner.pnl.toFixed(0)}`} accent="emerald" icon={<Trophy className="w-4 h-4" />}
                   sub={winner.name} />
         <StatCard label="Best calibrated" value={fmt(bestBrier.brier, 4)} accent="blue" icon={<Scale className="w-4 h-4" />}
@@ -76,13 +76,13 @@ export default function Market({ research }: { research: { data?: Research; erro
       </Card>
 
       <Card title="Agent leaderboard">
-        <div className="overflow-x-auto">
+        <div className="table-wrap">
         <table className="data-table min-w-[640px]">
-          <thead><tr><th>#</th><th className="!text-left">Agent</th><th>P&amp;L</th><th>Brier</th><th>Log loss</th><th>Learned error σ</th><th>Volume</th></tr></thead>
+          <thead><tr><th className="col-rank">#</th><th className="!text-left">Agent</th><th>P&amp;L</th><th>Brier</th><th>Log loss</th><th>Learned error σ</th><th>Volume</th></tr></thead>
           <tbody>
             {agents.map((a, i) => (
               <tr key={a.model}>
-                <td>{i + 1}</td>
+                <td className="col-rank">{i + 1}</td>
                 <td className="!text-left font-bold">{a.name}</td>
                 <td className={a.pnl >= 0 ? "text-[var(--emerald)] font-extrabold" : "text-[var(--rose)] font-extrabold"}>
                   {a.pnl >= 0 ? "+" : "−"}${Math.abs(a.pnl).toFixed(2)}

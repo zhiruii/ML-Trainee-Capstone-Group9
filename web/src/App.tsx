@@ -74,8 +74,9 @@ export default function App() {
         {tab === "market" && <Market research={research} />}
 
         <footer className="pt-6 pb-10 text-xs text-[var(--ink-muted)] font-medium border-t border-[var(--border)]">
-          Statistical forecasts from public daily data, not option-implied volatility and not investment advice.
-          Thai Beverage is excluded from modelling. Backtests ignore taxes and use current STI constituents (survivorship bias).
+          <span className="font-bold text-[var(--ink-secondary)]">Note:</span> Statistical forecasts from public daily data, not
+          option-implied volatility or investment advice. Thai Beverage is excluded. Backtests ignore taxes and use
+          today's STI stocks throughout (survivorship bias).
         </footer>
       </main>
     </div>
