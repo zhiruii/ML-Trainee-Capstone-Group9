@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BarChart3, CandlestickChart, Github, LineChart, Radar } from "lucide-react";
 import { Tabs, TabItem } from "./components/Tabs";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -6,7 +6,7 @@ import Forecasts from "./pages/Forecasts";
 import Models from "./pages/Models";
 import Backtest from "./pages/Backtest";
 import Market from "./pages/Market";
-import { api, shortDate } from "./api";
+import { api, sgTime, shortDate } from "./api";
 import { useAsync } from "./hooks";
 
 type Tab = "forecasts" | "models" | "backtest" | "market";
@@ -18,7 +18,15 @@ const TABS: TabItem<Tab>[] = [
 ];
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("forecasts");
+  const fromHash = () => (TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? "forecasts");
+  const [tab, setTabState] = useState<Tab>(fromHash);
+  const setTab = (t: Tab) => { history.replaceState(null, "", `#${t}`); setTabState(t); };
+  useEffect(() => {
+    const onHash = () => setTabState(fromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const latest = useAsync(() => api.latest(), []);
   const research = useAsync(() => api.research(), []);
   const updated = latest.data?.last_updated ? new Date(latest.data.last_updated) : null;
@@ -38,9 +46,9 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <span className={`pill ${fresh ? "pill-green" : "pill-amber"}`}>
               <span className={`dot ${fresh ? "dot-green" : "dot-amber"} animate-pulse-soft`} />
-              {latest.data?.latest_session ? `Session ${shortDate(latest.data.latest_session)}` : "Loading"}
+              {latest.data?.latest_session ? `Market data to ${shortDate(latest.data.latest_session)}` : "Loading"}
             </span>
-            {updated && <span className="hidden sm:inline text-xs text-[var(--ink-muted)] font-semibold">Updated {updated.toLocaleString("en-SG")}</span>}
+            {updated && <span className="hidden md:inline text-xs text-[var(--ink-muted)] font-semibold">Last updated {sgTime(updated)}</span>}
             <a className="btn-secondary-inst !p-2" href="https://github.com/zhiruii/ML-Trainee-Capstone-Group9" target="_blank" rel="noreferrer" aria-label="GitHub">
               <Github className="w-4 h-4" />
             </a>
@@ -52,10 +60,10 @@ export default function App() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Next-month volatility forecasts</h1>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">STI Volatility Outlook</h1>
             <p className="text-sm text-[var(--ink-secondary)] font-medium mt-1 max-w-2xl">
-              Forecast realised volatility of each STI stock over the next 21 trading days, in annualised % (the VIX's units).
-              Updated after every SGX close.
+              Expected volatility of each Straits Times Index stock over the next 21 trading days,
+              annualised and on the same scale as the VIX. Refreshed after every SGX close.
             </p>
           </div>
           <Tabs tabs={TABS} active={tab} onChange={setTab} />

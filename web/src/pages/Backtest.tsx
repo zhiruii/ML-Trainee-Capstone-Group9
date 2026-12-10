@@ -5,7 +5,7 @@ import { Card } from "../components/Card";
 import { StatCard } from "../components/StatCard";
 import { ChartTooltip } from "../components/ChartTooltip";
 import { ErrorNote, Skeleton } from "../components/Skeleton";
-import { api, fmt, label, pct, Research, shortDate } from "../api";
+import { api, axisDate, fmt, label, pct, Research, shortDate } from "../api";
 import { useAsync, useThemeColors } from "../hooks";
 
 const HIGHLIGHT = ["buy_and_hold", "garch", "xgboost", "xgboost_stock", "walkforward_xgboost_stock", "har"];
@@ -60,11 +60,11 @@ export default function Backtest({ research }: { research: { data?: Research; er
               </div>
             }>
         {values.loading ? <Skeleton className="h-80" /> : values.error ? <ErrorNote message={values.error} /> : (
-          <ResponsiveContainer width="100%" height={340}>
+          <ResponsiveContainer width="100%" height={520}>
             <LineChart data={curves} margin={{ left: 4, right: 12 }}>
               <CartesianGrid vertical={false} stroke={c.grid} />
-              <XAxis dataKey="date" tickFormatter={shortDate} stroke={c.border} minTickGap={50} />
-              <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} stroke={c.border} domain={["auto", "auto"]} />
+              <XAxis dataKey="date" tickFormatter={axisDate} stroke={c.border} minTickGap={60} />
+              <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`} width={56} stroke={c.border} domain={["auto", "auto"]} />
               <Tooltip content={<ChartTooltip format={(v) => `$${v.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} labelFormat={shortDate} />} />
               {shown.map((s) => (
                 <Line isAnimationActive={false} key={s} dataKey={s} name={label(s)} stroke={palette[s]} dot={false}

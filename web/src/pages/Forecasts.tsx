@@ -8,7 +8,7 @@ import { Card } from "../components/Card";
 import { StatCard } from "../components/StatCard";
 import { ChartTooltip } from "../components/ChartTooltip";
 import { ErrorNote, Skeleton } from "../components/Skeleton";
-import { api, fmt, LatestResponse, riskBand, shortDate, STOCK_NAMES } from "../api";
+import { api, axisDate, fmt, LatestResponse, riskBand, shortDate, STOCK_NAMES } from "../api";
 import { useAsync, useThemeColors } from "../hooks";
 
 export default function Forecasts({ latest }: { latest: { data?: LatestResponse; error?: string; loading: boolean } }) {
@@ -70,7 +70,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
       <div className="grid gap-6 xl:grid-cols-5">
         <Card className="xl:col-span-3" title="Next-month volatility by stock"
               subtitle="XGBoost forecast (bar) against the last 21 days' realised volatility (dot). Annualised %.">
-          <ResponsiveContainer width="100%" height={Math.max(rows.length * 22, 300)}>
+          <ResponsiveContainer width="100%" height={Math.max(rows.length * 30, 420)}>
             <ComposedChart data={rows} layout="vertical" margin={{ left: 8, right: 16 }}>
               <CartesianGrid horizontal={false} stroke={c.grid} />
               <XAxis type="number" tickFormatter={(v) => `${v}%`} stroke={c.border} />
@@ -80,14 +80,14 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
                                               labelFormat={(t) => `${STOCK_NAMES[t] ?? t} · ${t}`} />} />
               <ReferenceLine x={20} stroke={c.amber} strokeDasharray="4 4" />
               <ReferenceLine x={30} stroke={c.rose} strokeDasharray="4 4" />
-              <Bar dataKey="prediction" name="Forecast" radius={[0, 5, 5, 0]} barSize={13}
+              <Bar isAnimationActive={false} dataKey="prediction" name="Forecast" radius={[0, 6, 6, 0]} barSize={18}
                    onClick={(d: { ticker?: string }) => d.ticker && setSelected(d.ticker)} cursor="pointer">
                 {rows.map((r) => (
                   <Cell key={r.ticker} fill={toneColor[riskBand(r.prediction).tone]}
                         fillOpacity={r.ticker === ticker ? 1 : 0.72} />
                 ))}
               </Bar>
-              <Scatter dataKey="rv_21" name="Last 21 days" fill={c.ink} shape="circle" />
+              <Scatter isAnimationActive={false} dataKey="rv_21" name="Last 21 days" fill={c.ink} shape={(p: { cx?: number; cy?: number }) => <circle cx={p.cx} cy={p.cy} r={4.5} fill={c.ink} stroke={c.panel} strokeWidth={1.5} />} />
             </ComposedChart>
           </ResponsiveContainer>
           <div className="flex flex-wrap gap-2 mt-3">
@@ -101,7 +101,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
           <Card title={sel ? sel.name : "History"} subtitle={sel ? `${sel.ticker} · forecasts vs realised volatility` : undefined}
                 badge={sel && <span className={`pill pill-${riskBand(sel.prediction).tone}`}>{sel.prediction.toFixed(1)}%</span>}>
             {history.loading ? <Skeleton className="h-64" /> : history.error ? <ErrorNote message={history.error} /> : (
-              <ResponsiveContainer width="100%" height={260}>
+              <ResponsiveContainer width="100%" height={400}>
                 <ComposedChart data={chart} margin={{ left: -10, right: 8 }}>
                   <defs>
                     <linearGradient id="realisedFill" x1="0" y1="0" x2="0" y2="1">
@@ -110,8 +110,8 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke={c.grid} />
-                  <XAxis dataKey="date" tickFormatter={shortDate} stroke={c.border} minTickGap={40} />
-                  <YAxis tickFormatter={(v) => `${v}`} stroke={c.border} domain={["auto", "auto"]} />
+                  <XAxis dataKey="date" tickFormatter={axisDate} stroke={c.border} minTickGap={50} />
+                  <YAxis tickFormatter={(v) => `${v}%`} stroke={c.border} domain={["auto", "auto"]} width={48} />
                   <Tooltip content={<ChartTooltip format={(v) => `${v.toFixed(1)}%`} labelFormat={shortDate} />} />
                   <Area isAnimationActive={false} dataKey="realised" name="Realised" stroke={c.brown} fill="url(#realisedFill)" strokeWidth={2} connectNulls />
                   <Line isAnimationActive={false} dataKey="xgboost" name="XGBoost" stroke={c.blue} strokeWidth={2.2} dot={false} />
@@ -125,16 +125,15 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
           </Card>
 
           <Card title="Forecast change" subtitle="Forecast minus the last 21 days' realised volatility (points).">
-            <ResponsiveContainer width="100%" height={180}>
+            <ResponsiveContainer width="100%" height={300}>
               <BarChart data={[...rows].sort((a, b) => (b.change ?? 0) - (a.change ?? 0))} margin={{ left: -18 }}>
                 <CartesianGrid vertical={false} stroke={c.grid} />
                 <XAxis dataKey="ticker" hide />
                 <YAxis stroke={c.border} />
                 <ReferenceLine y={0} stroke={c.faint} />
                 <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }}
-                         content={<ChartTooltip format={(v) => `${v > 0 ? "+" : ""}${v.toFixed(1)} pts`} />} />
-                <Bar dataKey="change" name="Change" radius={[3, 3, 0, 0]}>
-                  {rows.map(() => null)}
+                         content={<ChartTooltip format={(v) => `${v > 0 ? "+" : ""}${v.toFixed(1)} pts`} labelFormat={(t) => `${STOCK_NAMES[t] ?? t} · ${t}`} />} />
+                <Bar isAnimationActive={false} dataKey="change" name="Change" radius={[3, 3, 0, 0]}>
                   {[...rows].sort((a, b) => (b.change ?? 0) - (a.change ?? 0)).map((r) => (
                     <Cell key={r.ticker} fill={(r.change ?? 0) >= 0 ? c.rose : c.emerald} fillOpacity={0.75} />
                   ))}

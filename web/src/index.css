@@ -104,7 +104,7 @@ body.institutional-app {
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .panel-card-hover:hover {
   transform: translateY(-2px);
@@ -181,9 +181,12 @@ body.institutional-app {
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-.animate-fade-in { animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-fade-in { animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .animate-pulse-soft { animation: pulseSoft 2s infinite ease-in-out; }
 
 .recharts-cartesian-axis-tick-value { fill: var(--ink-muted); font-size: 11.5px; font-weight: 600; }
 .recharts-tooltip-wrapper { outline: none; }
+
+/* Theme switch: no transitions for the frame in which colours change. */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }

@@ -35,13 +35,13 @@ export default function Models({ research }: { research: { data?: Research; erro
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card title="QLIKE on unseen test data" subtitle="2 Jan 2025 – 21 Oct 2026 · 13,166 stock-days · lower is better">
-          <ResponsiveContainer width="100%" height={380}>
+          <ResponsiveContainer width="100%" height={520}>
             <BarChart data={chartData} layout="vertical" margin={{ left: 12, right: 24 }}>
               <CartesianGrid horizontal={false} stroke={c.grid} />
               <XAxis type="number" domain={[0, "auto"]} stroke={c.border} />
-              <YAxis type="category" dataKey="name" width={170} stroke={c.border} interval={0} />
+              <YAxis type="category" dataKey="name" width={210} stroke={c.border} interval={0} />
               <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => v.toFixed(4)} />} />
-              <Bar dataKey="qlike" name="QLIKE" radius={[0, 5, 5, 0]} barSize={16}>
+              <Bar isAnimationActive={false} dataKey="qlike" name="QLIKE" radius={[0, 6, 6, 0]} barSize={24}>
                 {chartData.map((m) => <Cell key={m.model} fill={colour[FAMILY(m.model)]} />)}
               </Bar>
             </BarChart>
