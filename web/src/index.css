@@ -165,11 +165,11 @@ body.institutional-app {
 
 .data-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .data-table th {
-  text-align: right; padding: 0.55rem 0.75rem; font-size: 11.5px; font-weight: 800;
+  text-align: left; padding: 0.55rem 0.75rem; font-size: 11.5px; font-weight: 800;
   text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted);
   border-bottom: 1px solid var(--border);
 }
-.data-table td { text-align: right; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle); font-weight: 600; }
+.data-table td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle); font-weight: 600; }
 .data-table th:first-child, .data-table td:first-child { text-align: left; }
 /* Pull tables out by the cell padding so their text lines up with the card title above. */
 .table-wrap { margin-left: -0.75rem; margin-right: -0.75rem; overflow-x: auto; }

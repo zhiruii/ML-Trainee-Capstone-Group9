@@ -50,7 +50,7 @@ export default function Backtest({ research }: { research: { data?: Research; er
 
       <Card title="Account value, $29,000 start" subtitle="Proposal rule: full position when forecast ≤ the stock's normal volatility, otherwise scaled down. Rebalanced every 21 sessions, 0.1% cost. Simulated in the C++ engine."
             actions={
-              <div className="flex flex-wrap gap-1.5 justify-end">
+              <div className="flex flex-wrap gap-1.5">
                 {HIGHLIGHT.map((s) => (
                   <button key={s} type="button" onClick={() => setShown((x) => (x.includes(s) ? x.filter((y) => y !== s) : [...x, s]))}
                           className={`pill ${shown.includes(s) ? "pill-brown" : "pill-neutral opacity-60"} cursor-pointer`}>
