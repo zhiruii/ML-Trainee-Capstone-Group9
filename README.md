@@ -532,6 +532,22 @@ vercel --prod
 
 GitHub repository secrets for the workflow: `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
 
+## End-to-end tests
+
+```bash
+.venv/bin/python e2e/run_e2e.py              # all stages (needs network, Chrome and .env)
+.venv/bin/python e2e/run_e2e.py --skip live  # pipeline and C++ engine only
+```
+
+The suite checks every stage in the order data flows through the system:
+- **pipeline:** a fresh download, cleaning, features and production-model forecasts.
+- **engine:** the C++ build, unit tests, backtests and a zero-sum prediction market.
+- **database:** Supabase completeness and integrity.
+- **api:** every deployed endpoint, including rejection of bad input.
+- **ui:** each dashboard tab rendered in headless Chrome, in light and dark mode.
+
+It prints PASS or FAIL per check and exits with the number of failures.
+
 ## When can we use a row's prices?
 
 For calculations using closing prices, require `valid_close=True`. If it is
