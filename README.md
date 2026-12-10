@@ -1,4 +1,4 @@
-﻿# A VIX for Singapore Stocks
+# A VIX for Singapore Stocks
 
 We predict individual Singapore stocks' next 21-trading-day volatility.
 The pipeline covers 30 stocks; modelling uses 29, excluding Thai Beverage.
@@ -376,8 +376,94 @@ Run the offline tests with:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Two existing download tests still hard-code the former seven-symbol total and
-need updating for the expanded 33-symbol list.
+The download tests count symbols from `download.TICKERS`, so they follow the ticker list.
+The C++ engine has its own tests (`engine/build/engine_tests`).
+
+## Proposal baselines, time-series analysis and crypto factors
+
+Commands below use macOS/Linux paths (`.venv/bin/python`); on Windows use `.\.venv\Scripts\python.exe`.
+
+```bash
+.venv/bin/python -m models.baselines data/processed/2026-12-05      # historical average, last month, EWMA, per-stock HAR
+.venv/bin/python crypto.py download                                  # Binance BTC/ETH daily + Hyperliquid funding
+.venv/bin/python crypto.py join data/processed/2026-12-05 data/raw_crypto/2026-12-10
+.venv/bin/python -m models.analysis data/processed/2026-12-05        # writes data/reports/analysis.md
+```
+
+- **Baselines 1-3 and 5 from the proposal** (`models/baselines.py`): historical average (training-period
+  mean variance), last month repeats (`rv_21`), EWMA with lambda = 0.94, and HAR fitted per stock.
+- **Crypto as an external factor** (`crypto.py`): BTC return and 7/21-day realised volatility, ETH 21-day
+  volatility (Binance, from Aug 2017) and 7-day average BTC/ETH funding (Hyperliquid, from May 2023,
+  annualised %). Each Singapore date takes the latest UTC day strictly before it; that day closes at
+  08:00 SGT, before the SGX open. Funding has no training-period data, so it is only used in the factor
+  regressions, not as a model input.
+- **`models/analysis.py`** writes [the analysis report](data/reports/analysis.md):
+  1. Time-series diagnostics: ADF stationarity, autocorrelation decay and ARCH tests per stock.
+  2. All 12 forecasts on the same 13,166 test rows: QLIKE, RMSE, DM tests against GARCH and pooled HAR,
+     and Mincer-Zarnowitz calibration. Includes XGBoost + crypto features and **walk-forward refits**
+     (pooled HAR and stock-only XGBoost refitted every January on all targets that ended earlier).
+  3. External-factor validation: does each factor (VIX, fear premium, S&P return, STI, Binance,
+     Hyperliquid) explain the part of realised volatility that GARCH misses?
+
+Headline findings: GARCH still has the lowest test QLIKE. Every simple baseline (historical average,
+EWMA, last month) is significantly worse than GARCH. Adding the Binance features to XGBoost makes
+test QLIKE worse (0.368 vs 0.340), even though BTC 21-day volatility correlates +0.23 with future SG
+volatility, because that signal is already captured by VIX and STI. Walk-forward refitting lowers
+stock-only XGBoost's RMSE (8.94, the best of any model) but not its QLIKE.
+
+## C++ engine: backtester and volatility prediction market
+
+```bash
+cmake -S engine -B engine/build && cmake --build engine/build -j
+./engine/build/engine_tests
+cd engine && ./build/volengine all data out     # inputs come from models.analysis
+```
+
+- **Backtester** (`engine/src/backtest.cpp`): the proposal's economic test. Hold the full amount when a
+  stock's forecast is at or below its normal (median training) volatility, otherwise scale to
+  normal / forecast. Rebalance every 21 sessions, pay 0.1% on traded notional, and trade at the next
+  open using the previous close's forecast. Also runs the existing daily `min(1, 18.28 / forecast)` rule
+  with costs, and buy-and-hold. Reports return, annual volatility, Sharpe, maximum drawdown and turnover.
+- **Prediction market** (`engine/src/market.cpp`, `orderbook.cpp`): every 21 sessions each stock lists a
+  binary contract, *"will realised 21-day volatility exceed this stock's normal level?"* Each model is a
+  trading agent: it turns its forecast into a probability with a lognormal error whose width it learns
+  only from settled contracts, then quotes in a price-time priority order book. Contracts settle on the
+  realised target. Agent P&L (zero-sum) and Brier scores show which forecasts carry information that
+  the market consensus lacks. In the test period, walk-forward stock-only XGBoost earned the most and
+  the historical average lost the most.
+
+Outputs: `engine/out/backtest_summary.csv`, `backtest_values.csv`, `market_agents.csv`, `market_contracts.csv`.
+
+## Deployment: Supabase, GitHub Actions and Vercel
+
+- `supabase/migrations/20261210000000_init.sql`: tables `forecasts`, `pipeline_runs`, `model_metrics`,
+  `backtests`, `backtest_values` and `market_agents`, plus the views `latest_forecasts` and `live_accuracy`.
+  Row-level security allows public reads only; writes need the secret key.
+- `pipeline/daily.py`: the daily job (`.github/workflows/daily.yml`, 18:00 SGT on weekdays). It downloads,
+  validates (rejects incomplete or stale data), cleans, builds features, forecasts with the saved XGBoost
+  and HAR models, and upserts the last 60 sessions. Older forecasts pick up their realised volatility
+  and QLIKE automatically, which gives the live record. `--dry-run` skips the database.
+  It treats a Singapore "session" with no usable SG closes at all as a holiday (e.g. 23 Nov 2026, listed
+  by the XSES calendar). The research snapshot still contains that empty session.
+- `pipeline/upload_results.py`: uploads test metrics, backtests and market results for the dashboard.
+- `web/`: Vercel project with the API (`/api/forecasts/latest`, `/api/forecast/{ticker}`,
+  `/api/history/{ticker}`, `/api/research`) and a plain HTML dashboard. Vercel only reads Supabase.
+
+One-time setup:
+
+```bash
+supabase login
+supabase link --project-ref schzsapprnhfqagkxoty    # asks for the database password
+supabase db push                                    # applies the migration
+# put SUPABASE_SECRET_KEY in .env (see .env.example), then:
+.venv/bin/python -m pipeline.daily
+.venv/bin/python -m pipeline.upload_results data/processed/2026-12-05
+cd web && vercel login && vercel link
+vercel env add SUPABASE_URL && vercel env add SUPABASE_PUBLISHABLE_KEY
+vercel --prod
+```
+
+GitHub repository secrets for the workflow: `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
 
 ## When can we use a row's prices?
 

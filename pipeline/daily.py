@@ -1,0 +1,125 @@
+"""Daily forecast job (proposal section VI). Runs after SGX close in GitHub Actions.
+
+1. Download fresh prices (Yahoo) and Cboe VIX dates, with the existing retries.
+2. Validate: reject incomplete, empty or stale downloads.
+3. Clean and compute features as of each day's close.
+4. Load the saved XGBoost (main) and pooled HAR models and forecast every stock.
+5. Upsert the latest LOOKBACK sessions of forecasts into Supabase. Forecasts made 21+ sessions ago
+   now have a realised target, so re-upserting them scores the live record automatically.
+
+    python -m pipeline.daily [--dry-run]
+"""
+
+import argparse
+import tempfile
+import traceback
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+import xgboost as xgb
+
+from clean import clean_snapshot
+from download import SG_TIME, download_snapshot
+from models.har import FEATURES as HAR_FEATURES, predict_har
+from models.xgb import predict_xgboost
+from target import add_target
+from features import build_features
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+MODEL_SNAPSHOT = "2026-12-05"
+MODEL_VERSION = f"xgboost-{MODEL_SNAPSHOT}"
+EXCLUDED = "Y92.SI"
+LOOKBACK_SESSIONS = 60
+MAX_STALENESS_DAYS = 5
+
+
+def drop_unlisted_holidays(cleaned: pd.DataFrame) -> pd.DataFrame:
+    """Drop Singapore 'sessions' on which no SG stock traded at all (e.g. 23 Nov 2026).
+
+    The XSES calendar occasionally lists a holiday as a session; the empty row would break every
+    rolling window for 21 sessions. Only whole-market gaps are dropped; single-stock gaps stay missing.
+    """
+    sg = cleaned["ticker"].str.endswith(".SI") | cleaned["ticker"].eq("^STI")
+    observed = cleaned.loc[cleaned["ticker"].str.endswith(".SI")].groupby("date")["valid_close"].any()
+    holidays = observed.index[~observed]
+    if len(holidays):
+        print(f"Treating as holidays (no SG stock traded): {[d.strftime('%Y-%m-%d') for d in holidays]}")
+    return cleaned.loc[~(sg & cleaned["date"].isin(holidays))].reset_index(drop=True)
+
+
+def build_forecasts(tmp: Path) -> pd.DataFrame:
+    end = datetime.now(SG_TIME).date().isoformat()
+    raw = download_snapshot(tmp / "raw", end)
+    info = __import__("json").loads((raw / "download_info.json").read_text())
+    if info["status"] != "complete":
+        raise RuntimeError(f"Incomplete download: {info.get('failed_tickers')}")
+    cleaned_dir = clean_snapshot(raw, tmp / "cleaned", tmp / "data_quality.md")
+    panel = add_target(build_features(drop_unlisted_holidays(pd.read_parquet(cleaned_dir / "prices.parquet"))))
+    panel = panel.loc[panel["ticker"].ne(EXCLUDED) & panel["is_session"]]
+
+    latest = panel.loc[np.isfinite(panel["rv_21"]), "date"].max()
+    if pd.isna(latest) or (pd.Timestamp(end) - latest).days > MAX_STALENESS_DAYS:
+        raise RuntimeError(f"Stale data: latest usable session {latest}")
+
+    dates = np.sort(panel["date"].unique())[-LOOKBACK_SESSIONS:]
+    rows = panel.loc[panel["date"].isin(dates) & np.isfinite(panel[HAR_FEATURES]).all(axis=1)].copy()
+    model_dir = PROJECT_DIR / "data" / "models" / MODEL_SNAPSHOT
+    booster = xgb.Booster()
+    booster.load_model(model_dir / "xgboost.json")
+    har = joblib.load(model_dir / "har.joblib")
+    rows["xgboost"] = predict_xgboost(booster, rows)
+    rows["har"] = predict_har(rows, har)
+    long = rows.melt(id_vars=["date", "ticker", "target", "rv_21", "vix"], value_vars=["xgboost", "har"],
+                     var_name="model", value_name="prediction")
+    return long
+
+
+def to_records(forecasts: pd.DataFrame) -> list[dict]:
+    now = datetime.now(timezone.utc).isoformat()
+    records = []
+    for r in forecasts.itertuples():
+        realised = r.target if np.isfinite(r.target) else None
+        qlike = None
+        if realised and r.prediction > 0:
+            ratio = (realised / r.prediction) ** 2
+            qlike = float(ratio - np.log(ratio) - 1)
+        records.append({"forecast_date": r.date.date().isoformat(), "ticker": r.ticker, "model": r.model,
+                        "model_version": MODEL_VERSION, "prediction": float(r.prediction),
+                        "rv_21": float(r.rv_21), "vix": None if not np.isfinite(r.vix) else float(r.vix),
+                        "realised": realised, "qlike": qlike, "updated_at": now})
+    return records
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--dry-run", action="store_true", help="compute forecasts but do not write to Supabase")
+    args = parser.parse_args()
+
+    db = None
+    run = {}
+    if not args.dry_run:
+        from pipeline.supabase_client import Supabase
+        db = Supabase()
+        run = db.insert("pipeline_runs", {"status": "running", "model_version": MODEL_VERSION})
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            forecasts = build_forecasts(Path(tmp))
+        records = to_records(forecasts)
+        latest = forecasts["date"].max()
+        print(f"{len(records)} forecasts; latest session {latest:%Y-%m-%d}")
+        print(forecasts.loc[forecasts["date"].eq(latest) & forecasts["model"].eq("xgboost"),
+                            ["ticker", "prediction"]].round(2).to_string(index=False))
+        if db:
+            db.upsert("forecasts", records, on_conflict="forecast_date,ticker,model")
+            db.update("pipeline_runs", f"id=eq.{run['id']}", {
+                "status": "success", "rows_written": len(records), "latest_session": latest.date().isoformat(),
+                "finished_at": datetime.now(timezone.utc).isoformat()})
+    except Exception as error:
+        if db and run:
+            db.update("pipeline_runs", f"id=eq.{run['id']}", {
+                "status": "failed", "message": f"{error}\n{traceback.format_exc()[-1500:]}",
+                "finished_at": datetime.now(timezone.utc).isoformat()})
+        raise

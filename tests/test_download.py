@@ -60,7 +60,7 @@ class DownloadSnapshotTests(unittest.TestCase):
         self.assertTrue(pd.isna(prices.loc[0, "open"]))
         self.assertEqual(prices.loc[1, "open"], -2.5)
         self.assertEqual(actions[["dividends", "stock_splits"]].to_dict("records"), [{"dividends": 0.25, "stock_splits": 0.0}])
-        self.assertEqual(len(info["successful_tickers"]), 7)
+        self.assertEqual(len(info["successful_tickers"]), len(download.TICKERS))
         self.assertEqual(info["failed_tickers"], {})
         self.assertEqual((snapshot / "vix_history.csv").read_bytes(),
                          b"DATE,OPEN,HIGH,LOW,CLOSE\n01/02/2024,10,11,9,10\n")
@@ -110,7 +110,7 @@ class DownloadSnapshotTests(unittest.TestCase):
         snapshots = list(self.root.iterdir())
         self.assertEqual(len(snapshots), 1)
         info = json.loads((snapshots[0] / "download_info.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(info["failed_tickers"]), 7)
+        self.assertEqual(len(info["failed_tickers"]), len(download.TICKERS))
 
     @patch("download.yf.Ticker")
     def test_records_vix_history_failure_as_partial(self, ticker):
