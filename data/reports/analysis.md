@@ -48,9 +48,9 @@ Snapshot `2026-12-05`. Thai Beverage excluded. Crypto data: Binance BTCUSDT/ETHU
 | Model | QLIKE | RMSE | DM vs GARCH | p | DM vs HAR | p | MZ a | MZ b | MZ R² | Wald p |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | GARCH(1,1) | 0.3288 | 9.480 | — | — | -2.27 | 0.023 | 13.61 | 0.32 | 0.02 | < 0.001 |
+| XGBoost stock, walk-forward | 0.3309 | 8.971 | 0.14 | 0.891 | -3.23 | 0.001 | 12.91 | 0.36 | 0.03 | < 0.001 |
 | XGBoost: stock | 0.3374 | 9.139 | 0.55 | 0.581 | -2.54 | 0.011 | 13.69 | 0.32 | 0.03 | < 0.001 |
 | XGBoost: stock + STI + US | 0.3404 | 9.926 | 0.65 | 0.515 | -1.78 | 0.076 | 17.54 | 0.15 | 0.02 | < 0.001 |
-| XGBoost stock, walk-forward | 0.3439 | 8.943 | 0.60 | 0.551 | -1.44 | 0.151 | 14.11 | 0.32 | 0.02 | 0.003 |
 | XGBoost: stock + STI | 0.3462 | 9.998 | 0.77 | 0.440 | -1.38 | 0.168 | 17.75 | 0.14 | 0.02 | < 0.001 |
 | HAR (per stock) | 0.3496 | 9.190 | 0.98 | 0.326 | -1.63 | 0.104 | 14.38 | 0.30 | 0.03 | < 0.001 |
 | HAR (pooled) | 0.3666 | 9.436 | 2.27 | 0.023 | — | — | 15.01 | 0.27 | 0.03 | < 0.001 |
@@ -92,9 +92,8 @@ Joint regression on 909 days, R² = 0.162:
 | sti_rv_21 | -0.0700 | 0.191 |
 | sti_drawdown_252 | +0.0172 | 0.423 |
 | btc_ret_1 | -0.0080 | 0.141 |
-| btc_rv_7 | +0.0198 | 0.087 |
-| btc_rv_21 | +0.0559 | 0.034 |
+| btc_rv_7 | -0.0185 | 0.219 |
+| btc_rv_21 | +0.0839 | 0.030 |
 | eth_rv_21 | -0.0530 | 0.047 |
-| crypto_rv_gap | -0.0284 | 0.037 |
 
 Factors with a significant individual slope (p < 0.05): fear_premium, spx_ret_1, sti_rv_21, btc_ret_1. Slopes are in log-volatility units per one standard deviation of the factor (0.05 is roughly a 5% under-forecast by GARCH). These are in-sample associations, not out-of-sample gains; section 2's `XGBoost: + crypto` row is the out-of-sample test for the Binance features.

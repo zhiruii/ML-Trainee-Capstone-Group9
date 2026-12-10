@@ -77,11 +77,15 @@ def diagnostics(panel: pd.DataFrame) -> list:
 
 # ---------------------------------------------------------------- 2. XGBoost with crypto features
 def saved_settings(path: Path) -> tuple:
+    """Tuned depth and leaf weight (from xgboost_settings.json) and the saved model's tree count.
+
+    A saved XGBoost model does not keep its training parameters (save_config() returns library
+    defaults), so models.xgb's grid choice is recorded separately in xgboost_settings.json.
+    """
     booster = xgb.Booster()
     booster.load_model(path)
-    config = json.loads(booster.save_config())
-    tree = config["learner"]["gradient_booster"]["tree_train_param"]
-    return {"max_depth": int(tree["max_depth"]), "min_child_weight": float(tree["min_child_weight"])}, \
+    tuned = json.loads((path.parent / "xgboost_settings.json").read_text())[path.stem]
+    return {"max_depth": int(tuned["max_depth"]), "min_child_weight": float(tuned["min_child_weight"])}, \
         booster.num_boosted_rounds()
 
 
