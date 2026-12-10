@@ -5,12 +5,13 @@ import { StatCard } from "../components/StatCard";
 import { ChartTooltip } from "../components/ChartTooltip";
 import { ErrorNote, Skeleton } from "../components/Skeleton";
 import { fmt, label, Research, shortDate } from "../api";
-import { useThemeColors } from "../hooks";
+import { useNarrow, useThemeColors } from "../hooks";
 
-const FAMILY = (m: string) => (m.includes("xgboost") ? "ml" : ["garch", "har", "har_stock", "walkforward_har"].includes(m) ? "stat" : "simple");
+const FAMILY = (m: string) => (m.includes("xgboost") ? "ml" : m === "garch" || m.includes("har") ? "stat" : "simple");
 
 export default function Models({ research }: { research: { data?: Research; error?: string; loading: boolean } }) {
   const c = useThemeColors();
+  const narrow = useNarrow();
   if (research.error) return <ErrorNote message={research.error} />;
   if (research.loading || !research.data) return <Skeleton className="h-96" />;
   const metrics = [...research.data.metrics].sort((a, b) => a.qlike - b.qlike);
@@ -23,7 +24,7 @@ export default function Models({ research }: { research: { data?: Research; erro
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Lowest QLIKE" value={fmt(bestQ.qlike, 3)} accent="brown" icon={<Award className="w-4 h-4" />}
                   sub={`${label(bestQ.model)} · the proposal's main metric`} />
         <StatCard label="Lowest RMSE" value={`${fmt(bestR.rmse, 2)} pts`} accent="blue" icon={<Target className="w-4 h-4" />}
@@ -33,13 +34,13 @@ export default function Models({ research }: { research: { data?: Research; erro
                   sub="QLIKE change; not statistically significant (DM test)" />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="QLIKE on unseen test data" subtitle="2 Jan 2025 – 21 Oct 2026 · 13,166 stock-days · lower is better">
           <ResponsiveContainer width="100%" height={520}>
             <BarChart data={chartData} layout="vertical" margin={{ left: 12, right: 24 }}>
               <CartesianGrid horizontal={false} stroke={c.grid} />
               <XAxis type="number" domain={[0, "auto"]} stroke={c.border} />
-              <YAxis type="category" dataKey="name" width={300} stroke={c.border} interval={0} />
+              <YAxis type="category" dataKey="name" width={narrow ? 120 : 300} stroke={c.border} interval={0} tick={{ fontSize: narrow ? 10 : 11.5 }} />
               <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => v.toFixed(4)} />} />
               <Bar isAnimationActive={false} dataKey="qlike" name="QLIKE" radius={[0, 6, 6, 0]} barSize={24}>
                 {chartData.map((m) => <Cell key={m.model} fill={colour[FAMILY(m.model)]} />)}
@@ -54,7 +55,7 @@ export default function Models({ research }: { research: { data?: Research; erro
         </Card>
 
         <Card title="Accuracy table" subtitle="RMSE is in annualised volatility points.">
-          <table className="data-table">
+          <div className="overflow-x-auto"><table className="data-table min-w-[480px]">
             <thead><tr><th>Model</th><th>QLIKE</th><th>RMSE</th><th>Stock-days</th></tr></thead>
             <tbody>
               {metrics.map((m, i) => (
@@ -68,7 +69,7 @@ export default function Models({ research }: { research: { data?: Research; erro
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       </div>
 

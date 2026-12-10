@@ -83,6 +83,9 @@
 }
 
 html, body, #root { min-height: 100%; margin: 0; padding: 0; width: 100%; }
+body { overflow-x: hidden; }
+/* Grid and flex children may shrink below their content width (charts, tables). */
+main .grid > *, main .flex-col > * { min-width: 0; }
 
 body.institutional-app {
   background-color: var(--bg);

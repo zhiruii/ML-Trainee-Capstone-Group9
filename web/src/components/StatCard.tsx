@@ -17,7 +17,7 @@ export function StatCard({ label, value, sub, icon, accent = "blue", badge }: {
   badge?: ReactNode;
 }) {
   return (
-    <div className={`panel-card-hover p-4 sm:p-5 flex flex-col justify-between ${ACCENT[accent]}`}>
+    <div className={`panel-card-hover min-w-0 p-4 sm:p-5 flex flex-col justify-between ${ACCENT[accent]}`}>
       <div>
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <span className="text-xs uppercase tracking-wider text-[var(--ink-muted)] font-extrabold">{label}</span>

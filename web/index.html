@@ -3,6 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Set the theme before the first paint, so dark mode never flashes light on load.
+      (function () {
+        try {
+          var t = new URLSearchParams(location.search).get("theme");
+          if (t === "dark" || t === "light") localStorage.setItem("sti-theme", t);
+          if (localStorage.getItem("sti-theme") === "dark") document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
     <title>STI Volatility · A VIX for Singapore Stocks</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -43,7 +43,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
   }, [history.data]);
 
   if (latest.error) return <ErrorNote message={`Could not load forecasts: ${latest.error}`} />;
-  if (latest.loading) return <div className="grid gap-4 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div>;
+  if (latest.loading) return <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div>;
 
   const avg = rows.reduce((s, r) => s + r.prediction, 0) / Math.max(rows.length, 1);
   const top = rows[0];
@@ -55,7 +55,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="STI average forecast" value={`${avg.toFixed(1)}%`} accent="brown" icon={<Gauge className="w-4 h-4" />}
                   badge={<span className={`pill pill-${riskBand(avg).tone}`}>{riskBand(avg).label}</span>}
                   sub="Mean next-21-day volatility across 29 stocks" />
@@ -67,7 +67,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
                   sub="Forward-looking US fear, used as a model input" />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <Card className="xl:col-span-3" title="Next-month volatility by stock"
               subtitle="XGBoost forecast (bar) against the last 21 days' realised volatility (dot). Annualised %.">
           <ResponsiveContainer width="100%" height={Math.max(rows.length * 30, 420)}>
@@ -153,7 +153,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
               </label>
             }>
         <div className="overflow-x-auto">
-          <table className="data-table">
+          <table className="data-table min-w-[560px]">
             <thead><tr><th>Stock</th><th>Band</th><th>XGBoost</th><th>HAR</th><th>Last 21 days</th><th>Change</th></tr></thead>
             <tbody>
               {filtered.map((r) => {

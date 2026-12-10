@@ -15,3 +15,15 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[] = []) {
   }, deps);
   return state;
 }
+
+/** True below 640px, for chart layouts that need less label space on phones. */
+export function useNarrow(query = "(max-width: 639px)") {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, [query]);
+  return narrow;
+}

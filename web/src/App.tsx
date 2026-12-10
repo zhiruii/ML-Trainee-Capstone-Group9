@@ -48,7 +48,7 @@ export default function App() {
               <span className={`dot ${fresh ? "dot-green" : "dot-amber"} animate-pulse-soft`} />
               {latest.data?.latest_session ? `Data Pulled - ${shortDate(latest.data.latest_session)}` : "Loading"}
             </span>
-            {updated && <span className="pill pill-rose hidden md:inline-flex">Updated {sgTime(updated)}</span>}
+            {updated && <span className="hidden md:inline-flex"><span className="pill pill-rose">Updated {sgTime(updated)}</span></span>}
             <a className="btn-secondary-inst !p-2" href="https://github.com/zhiruii/ML-Trainee-Capstone-Group9" target="_blank" rel="noreferrer" aria-label="GitHub">
               <Github className="w-4 h-4" />
             </a>

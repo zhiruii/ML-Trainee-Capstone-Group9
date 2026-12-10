@@ -39,7 +39,7 @@ export default function Backtest({ research }: { research: { data?: Research; er
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Best Sharpe (model)" value={fmt(best?.sharpe)} accent="emerald" icon={<TrendingUp className="w-4 h-4" />}
                   sub={best ? `${label(best.strategy)} · ${pct(best.total_return)} total return` : ""} />
         <StatCard label="Buy and hold" value={pct(hold?.total_return)} accent="brown" icon={<Wallet className="w-4 h-4" />}
