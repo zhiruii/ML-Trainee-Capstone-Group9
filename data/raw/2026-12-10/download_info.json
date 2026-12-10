@@ -1,0 +1,267 @@
+{
+  "started_at": "2026-12-10",
+  "source": "Yahoo Finance via yfinance",
+  "requested_tickers": [
+    "D05.SI",
+    "O39.SI",
+    "U11.SI",
+    "Z74.SI",
+    "A17U.SI",
+    "C38U.SI",
+    "9CI.SI",
+    "C09.SI",
+    "D01.SI",
+    "J69U.SI",
+    "BUOU.SI",
+    "G13.SI",
+    "H78.SI",
+    "J36.SI",
+    "AJBU.SI",
+    "BN4.SI",
+    "ME8U.SI",
+    "M44U.SI",
+    "N2IU.SI",
+    "S58.SI",
+    "5E2.SI",
+    "U96.SI",
+    "C6L.SI",
+    "S68.SI",
+    "S63.SI",
+    "Y92.SI",
+    "U14.SI",
+    "V03.SI",
+    "F34.SI",
+    "BS6.SI",
+    "^STI",
+    "^VIX",
+    "^GSPC"
+  ],
+  "settings": {
+    "start": "2000-01-01",
+    "end": "2026-12-10",
+    "interval": "1d",
+    "auto_adjust": true,
+    "actions": true,
+    "repair": false,
+    "keepna": true,
+    "rounding": false,
+    "timeout": 20
+  },
+  "end_date_is_exclusive": true,
+  "max_attempts": 3,
+  "versions": {
+    "python": "3.14.6",
+    "yfinance": "1.8.0",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1"
+  },
+  "successful_tickers": [
+    "D05.SI",
+    "O39.SI",
+    "U11.SI",
+    "Z74.SI",
+    "A17U.SI",
+    "C38U.SI",
+    "9CI.SI",
+    "C09.SI",
+    "D01.SI",
+    "J69U.SI",
+    "BUOU.SI",
+    "G13.SI",
+    "H78.SI",
+    "J36.SI",
+    "AJBU.SI",
+    "BN4.SI",
+    "ME8U.SI",
+    "M44U.SI",
+    "N2IU.SI",
+    "S58.SI",
+    "5E2.SI",
+    "U96.SI",
+    "C6L.SI",
+    "S68.SI",
+    "S63.SI",
+    "Y92.SI",
+    "U14.SI",
+    "V03.SI",
+    "F34.SI",
+    "BS6.SI",
+    "^STI",
+    "^VIX",
+    "^GSPC"
+  ],
+  "failed_tickers": {},
+  "coverage": {
+    "D05.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "O39.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "U11.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "Z74.SI": {
+      "rows": 5557,
+      "first_date": "2004-11-05",
+      "last_date": "2026-12-09"
+    },
+    "A17U.SI": {
+      "rows": 5329,
+      "first_date": "2005-09-30",
+      "last_date": "2026-12-09"
+    },
+    "C38U.SI": {
+      "rows": 4795,
+      "first_date": "2007-11-05",
+      "last_date": "2026-12-09"
+    },
+    "9CI.SI": {
+      "rows": 1313,
+      "first_date": "2021-09-20",
+      "last_date": "2026-12-09"
+    },
+    "C09.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "D01.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "J69U.SI": {
+      "rows": 4794,
+      "first_date": "2007-11-06",
+      "last_date": "2026-12-09"
+    },
+    "BUOU.SI": {
+      "rows": 2633,
+      "first_date": "2016-06-21",
+      "last_date": "2026-12-09"
+    },
+    "G13.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "H78.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "J36.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "AJBU.SI": {
+      "rows": 3012,
+      "first_date": "2014-12-12",
+      "last_date": "2026-12-09"
+    },
+    "BN4.SI": {
+      "rows": 4926,
+      "first_date": "2007-05-02",
+      "last_date": "2026-12-09"
+    },
+    "ME8U.SI": {
+      "rows": 4052,
+      "first_date": "2010-10-21",
+      "last_date": "2026-12-09"
+    },
+    "M44U.SI": {
+      "rows": 4794,
+      "first_date": "2007-11-06",
+      "last_date": "2026-12-09"
+    },
+    "N2IU.SI": {
+      "rows": 3923,
+      "first_date": "2011-04-27",
+      "last_date": "2026-12-09"
+    },
+    "S58.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "5E2.SI": {
+      "rows": 5330,
+      "first_date": "2005-09-29",
+      "last_date": "2026-12-09"
+    },
+    "U96.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "C6L.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "S68.SI": {
+      "rows": 6588,
+      "first_date": "2000-11-23",
+      "last_date": "2026-12-09"
+    },
+    "S63.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "Y92.SI": {
+      "rows": 5160,
+      "first_date": "2006-05-30",
+      "last_date": "2026-12-09"
+    },
+    "U14.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "V03.SI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "F34.SI": {
+      "rows": 5126,
+      "first_date": "2006-07-17",
+      "last_date": "2026-12-09"
+    },
+    "BS6.SI": {
+      "rows": 4935,
+      "first_date": "2007-04-18",
+      "last_date": "2026-12-09"
+    },
+    "^STI": {
+      "rows": 6821,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "^VIX": {
+      "rows": 7028,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    },
+    "^GSPC": {
+      "rows": 6775,
+      "first_date": "2000-01-03",
+      "last_date": "2026-12-09"
+    }
+  },
+  "vix_history": {
+    "source": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "status": "complete"
+  },
+  "status": "complete",
+  "finished_at": "2026-12-10"
+}
