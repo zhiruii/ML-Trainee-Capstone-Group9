@@ -447,6 +447,19 @@ The simpler HAR benefits from the extra crisis history. None of the holdout diff
 statistically significant. In the prediction market every XGBoost window profits and every HAR window
 loses (10-year XGBoost earns the most).
 
+## S&P 500 since 1965: market eras and training windows
+
+```bash
+.venv/bin/python -m models.long_history data/raw_long/sp500_1965.parquet
+```
+
+Free daily data for STI stocks starts in 2000, so the 60-year questions use the S&P 500 (from 1965).
+[Report](data/reports/long_history.md). For forecasts made in 2008-2026, HAR trained only on data since
+2000 beats HAR trained on everything since 1965 (QLIKE 0.411 vs 0.432, DM p = 0.021): pre-2000 data now
+hurts. Volatility also reacts faster to recent shocks than it used to (weekly HAR coefficient about 0.1
+before 2000, 0.34-0.38 since), consistent with electronic and high-frequency trading. The STI models
+should therefore train on roughly the last two decades, which matches the SG window study.
+
 ## Production models (retrained with the best windows)
 
 ```bash

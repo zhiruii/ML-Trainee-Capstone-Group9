@@ -63,5 +63,12 @@ export function riskBand(vol: number): { label: string; tone: "green" | "amber" 
 
 export const pct = (x: number | null | undefined, digits = 1) => (x == null ? "—" : `${(x * 100).toFixed(digits)}%`);
 export const fmt = (x: number | null | undefined, digits = 2) => (x == null ? "—" : x.toFixed(digits));
+/** Axis ticks: "Oct 2026". */
+export const axisDate = (iso: string) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { month: "short", year: "numeric" });
+/** Labels and tooltips: "9 Dec 2026". */
 export const shortDate = (iso: string) =>
-  new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "2-digit" });
+  new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
+/** Timestamps in Singapore time: "10 Dec 2026, 3:20 pm SGT". */
+export const sgTime = (d: Date) =>
+  `${d.toLocaleString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })} SGT`;
