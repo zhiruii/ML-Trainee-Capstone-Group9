@@ -45,23 +45,23 @@
 
 .dark {
   --bg-canvas: #0a0705;
-  --bg: #140e0a;
-  --bg-subtle: #1c1510;
-  --panel: #1a130e;
-  --panel-hover: #241b14;
-  --border: #332419;
-  --border-subtle: #291c13;
-  --border-strong: #4e3827;
+  --bg: #0f0b08;
+  --bg-subtle: #241b14;
+  --panel: #1d1611;
+  --panel-hover: #2a2019;
+  --border: #4a3628;
+  --border-subtle: #3a2a1f;
+  --border-strong: #6b4f3a;
 
   --subtab-track-bg: #1a120b;
-  --subtab-track-border: #4a3525;
+  --subtab-track-border: #5c4331;
   --subtab-active-bg: #271d15;
-  --subtab-active-border: #664a34;
+  --subtab-active-border: #7d5d44;
 
   --ink: #fdfbf7;
-  --ink-secondary: #d4c8b8;
-  --ink-muted: #9c8e80;
-  --ink-faint: #6b5d50;
+  --ink-secondary: #e6dccf;
+  --ink-muted: #bcae9f;
+  --ink-faint: #8a7a6b;
 
   --brown: #e0954f;
   --brown-dark: #92400e;
@@ -79,10 +79,13 @@
   --amber: #fbbf24;
   --amber-light: rgba(217, 119, 6, 0.16);
   --amber-border: rgba(217, 119, 6, 0.35);
-  --grid: #2b1f16;
+  --grid: #3a2b20;
 }
 
 html, body, #root { min-height: 100%; margin: 0; padding: 0; width: 100%; }
+body { overflow-x: hidden; }
+/* Grid and flex children may shrink below their content width (charts, tables). */
+main .grid > *, main .flex-col > * { min-width: 0; }
 
 body.institutional-app {
   background-color: var(--bg);
@@ -149,6 +152,7 @@ body.institutional-app {
 }
 .subtab-btn-inactive { color: var(--ink-secondary); background: transparent; }
 .subtab-btn-inactive:hover { color: var(--ink); background: rgba(255, 255, 255, 0.7); border-color: rgba(208, 196, 178, 0.5); }
+.dark .subtab-btn-inactive { color: var(--ink-secondary); }
 .dark .subtab-btn-inactive:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(102, 74, 52, 0.5); }
 
 .btn-secondary-inst {
@@ -167,6 +171,9 @@ body.institutional-app {
 }
 .data-table td { text-align: right; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle); font-weight: 600; }
 .data-table th:first-child, .data-table td:first-child { text-align: left; }
+/* Pull tables out by the cell padding so their text lines up with the card title above. */
+.table-wrap { margin-left: -0.75rem; margin-right: -0.75rem; overflow-x: auto; }
+.data-table th.col-rank, .data-table td.col-rank { width: 3rem; text-align: left; }
 .data-table tbody tr { transition: background 0.12s ease; }
 .data-table tbody tr:hover { background: var(--panel-hover); }
 .data-table tr.row-selected { background: var(--brown-light); }

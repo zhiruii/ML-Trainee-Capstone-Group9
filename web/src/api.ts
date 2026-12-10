@@ -45,11 +45,21 @@ export const STOCK_NAMES: Record<string, string> = {
 };
 
 export const MODEL_LABELS: Record<string, string> = {
-  hist_avg: "Historical average", last_month: "Last month repeats", ewma: "EWMA (0.94)", garch: "GARCH(1,1)",
-  har_stock: "HAR (per stock)", har: "HAR (pooled)", xgboost_stock: "XGBoost: stock", xgboost_stock_sti: "XGBoost: stock + STI",
-  xgboost: "XGBoost: stock + STI + US", xgboost_crypto: "XGBoost: + crypto", walkforward_har: "HAR, walk-forward",
-  walkforward_xgboost_stock: "XGBoost stock, walk-forward", walkforward_xgboost_best: "XGBoost, walk-forward since 2008",
-  walkforward_har_best: "HAR, walk-forward since 2000", buy_and_hold: "Buy and hold",
+  hist_avg: "Historical average",
+  last_month: "Last month repeats",
+  ewma: "EWMA (Î» = 0.94)",
+  garch: "GARCH(1,1)",
+  har_stock: "HAR (per stock)",
+  har: "HAR (pooled)",
+  xgboost_stock: "XGBoost (stock)",
+  xgboost_stock_sti: "XGBoost (stock + STI)",
+  xgboost: "XGBoost (stock + STI + US)",
+  xgboost_crypto: "XGBoost (stock + STI + US + crypto)",
+  walkforward_har: "HAR (pooled), walk-forward",
+  walkforward_xgboost_stock: "XGBoost (stock), walk-forward",
+  walkforward_xgboost_best: "XGBoost (stock + STI + US), walk-forward from 2008",
+  walkforward_har_best: "HAR (pooled), walk-forward from 2000",
+  buy_and_hold: "Buy and hold",
 };
 
 export const label = (model: string) => MODEL_LABELS[model] ?? model;
@@ -66,9 +76,12 @@ export const fmt = (x: number | null | undefined, digits = 2) => (x == null ? "â
 /** Axis ticks: "Oct 2026". */
 export const axisDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { month: "short", year: "numeric" });
+/** Short-range axis ticks: "9 Oct". */
+export const dayMonth = (iso: string) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short" });
 /** Labels and tooltips: "9 Dec 2026". */
 export const shortDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
-/** Timestamps in Singapore time: "10 Dec 2026, 3:20 pm SGT". */
+/** Timestamps in Singapore time: "10 Dec, 3:20 pm SGT". */
 export const sgTime = (d: Date) =>
-  `${d.toLocaleString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })} SGT`;
+  `${d.toLocaleString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} SGT`;

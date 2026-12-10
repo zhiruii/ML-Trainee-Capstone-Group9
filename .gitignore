@@ -8,3 +8,4 @@ engine/build/
 .vercel
 node_modules/
 supabase/.temp/
+engine/build-*/
