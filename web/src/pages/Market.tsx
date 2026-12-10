@@ -2,7 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer,
 import { Coins, Scale, Trophy } from "lucide-react";
 import { Card } from "../components/Card";
 import { StatCard } from "../components/StatCard";
-import { ChartTooltip } from "../components/ChartTooltip";
+import { AxisLabel, ChartTooltip } from "../components/ChartTooltip";
 import { ErrorNote, Skeleton } from "../components/Skeleton";
 import { fmt, label, Research } from "../api";
 import { useNarrow, useThemeColors } from "../hooks";
@@ -31,14 +31,14 @@ export default function Market({ research }: { research: { data?: Research; erro
 
       <Card title="How the market works"
             subtitle="Every 21 sessions each stock lists a binary contract: “Will realised 21-day volatility exceed this stock's normal level?” It pays $1 if yes. Each model is a trading agent that prices the contract from its own forecast and quotes in a C++ price-time priority order book. P&L is zero-sum, so profit means a model's forecasts carried information the others lacked.">
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Agent P&amp;L ($)</h3>
             <ResponsiveContainer width="100%" height={narrow ? agents.length * 46 + 40 : 480}>
               <BarChart data={agents} layout="vertical" margin={{ left: 12, right: 24 }}>
                 <CartesianGrid horizontal={false} stroke={c.grid} />
                 <XAxis type="number" stroke={c.border} />
-                <YAxis type="category" dataKey="name" width={narrow ? 120 : 300} stroke={c.border} interval={0} tick={{ fontSize: narrow ? 10 : 11.5 }} />
+                <YAxis type="category" dataKey="name" width={narrow ? 190 : 330} stroke={c.border} interval={0} tick={<AxisLabel fill={c.muted} fontSize={narrow ? 10 : 11.5} />} />
                 <ReferenceLine x={0} stroke={c.faint} />
                 <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => `$${v.toFixed(2)}`} />} />
                 <Bar isAnimationActive={false} dataKey="pnl" name="P&L" radius={4} barSize={24}>

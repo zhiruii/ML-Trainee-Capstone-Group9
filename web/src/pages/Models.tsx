@@ -2,7 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis
 import { Award, Target, TrendingDown } from "lucide-react";
 import { Card } from "../components/Card";
 import { StatCard } from "../components/StatCard";
-import { ChartTooltip } from "../components/ChartTooltip";
+import { AxisLabel, ChartTooltip } from "../components/ChartTooltip";
 import { ErrorNote, Skeleton } from "../components/Skeleton";
 import { fmt, label, Research, shortDate } from "../api";
 import { useNarrow, useThemeColors } from "../hooks";
@@ -34,14 +34,14 @@ export default function Models({ research }: { research: { data?: Research; erro
                   sub="QLIKE change; not statistically significant (DM test)" />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
         <Card className="flex flex-col" title="QLIKE on unseen test data" subtitle="2 Jan 2025 – 21 Oct 2026 · 13,166 stock-days · lower is better">
           <div className="flex-1 min-h-[520px] relative"><div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} layout="vertical" margin={{ left: 12, right: 24 }}>
               <CartesianGrid horizontal={false} stroke={c.grid} />
               <XAxis type="number" domain={[0, "auto"]} stroke={c.border} />
-              <YAxis type="category" dataKey="name" width={narrow ? 120 : 300} stroke={c.border} interval={0} tick={{ fontSize: narrow ? 10 : 11.5 }} />
+              <YAxis type="category" dataKey="name" width={narrow ? 190 : 330} stroke={c.border} interval={0} tick={<AxisLabel fill={c.muted} fontSize={narrow ? 10 : 11.5} />} />
               <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => v.toFixed(4)} />} />
               <Bar isAnimationActive={false} dataKey="qlike" name="QLIKE" radius={[0, 6, 6, 0]} barSize={24}>
                 {chartData.map((m) => <Cell key={m.model} fill={colour[FAMILY(m.model)]} />)}
