@@ -9,3 +9,4 @@ engine/build/
 node_modules/
 supabase/.temp/
 engine/build-*/
+.DS_Store
