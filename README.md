@@ -410,8 +410,9 @@ Commands below use macOS/Linux paths (`.venv/bin/python`); on Windows use `.\.ve
 Headline findings: GARCH still has the lowest test QLIKE. Every simple baseline (historical average,
 EWMA, last month) is significantly worse than GARCH. Adding the Binance features to XGBoost makes
 test QLIKE worse (0.368 vs 0.340), even though BTC 21-day volatility correlates +0.23 with future SG
-volatility, because that signal is already captured by VIX and STI. Walk-forward refitting lowers
-stock-only XGBoost's RMSE (8.94, the best of any model) but not its QLIKE.
+volatility, because that signal is already captured by VIX and STI. Walk-forward refitting is the
+best XGBoost variant: stock-only XGBoost refitted every January reaches QLIKE 0.331 (GARCH 0.329, no
+significant difference) with the lowest RMSE of any model (8.97), and beats pooled HAR (DM p = 0.001).
 
 ## C++ engine: backtester and volatility prediction market
 

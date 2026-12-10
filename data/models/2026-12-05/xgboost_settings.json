@@ -1,0 +1,13 @@
+{
+  "xgboost": {
+    "max_depth": 4,
+    "min_child_weight": 100,
+    "validation_qlike": 0.21127201315868943
+  },
+  "xgboost_stock": {
+    "max_depth": 4,
+    "min_child_weight": 20,
+    "validation_qlike": 0.2158647644511992
+  },
+  "_note": "Grid choice from models.xgb (depth 4 confirmed from the saved trees). Tree counts come from the saved model files."
+}
