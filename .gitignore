@@ -1,2 +1,10 @@
 venv/
 __pycache__/
+.venv/
+.env
+.env.*
+!.env.example
+engine/build/
+.vercel
+node_modules/
+supabase/.temp/

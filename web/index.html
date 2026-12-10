@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A VIX for Singapore Stocks</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#e3e6ea; --bg:#fafbfc; --accent:#1f6feb; --har:#9a6700; --real:#1b1f24; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e6edf3; --muted:#9aa4af; --line:#30363d; --bg:#0d1117; --accent:#58a6ff; --har:#d29922; --real:#e6edf3; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:18px; margin:40px 0 8px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .status { display:inline-block; padding:2px 10px; border:1px solid var(--line); border-radius:99px; font-size:13px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:right; padding:6px 10px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-weight:600; color:var(--muted); font-size:13px; }
+  tbody tr { cursor:pointer; } tbody tr:hover { background:color-mix(in srgb, var(--accent) 8%, transparent); }
+  tr.sel { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+  .bar { display:inline-block; height:8px; background:var(--accent); border-radius:2px; vertical-align:middle; margin-left:8px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; } @media (max-width:800px){ .grid{ grid-template-columns:1fr; } }
+  svg text { fill:var(--muted); font-size:11px; }
+  .legend span { margin-right:16px; font-size:13px; color:var(--muted); } .legend i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:6px; }
+  .note { color:var(--muted); font-size:13px; }
+  .err { color:#cf222e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A VIX for Singapore Stocks</h1>
+  <p class="sub">Forecast volatility of each STI stock over the next 21 trading days, in annualised % (the same units as the VIX).
+    <span class="status" id="status">Loading…</span></p>
+
+  <div class="grid">
+    <section>
+      <h2>Latest forecasts</h2>
+      <table id="latest"><thead><tr><th>Stock</th><th>Forecast</th><th>Last 21 days</th><th>Change</th></tr></thead><tbody></tbody></table>
+      <p class="note">Main model: XGBoost on stock history, STI and US market features. Click a stock for its history.</p>
+    </section>
+    <section>
+      <h2 id="hist-title">History</h2>
+      <div class="legend"><span><i style="background:var(--accent)"></i>XGBoost forecast</span><span><i style="background:var(--har)"></i>HAR baseline</span><span><i style="background:var(--real)"></i>Realised</span></div>
+      <svg id="chart" viewBox="0 0 520 280" width="100%"></svg>
+      <h2>Live accuracy</h2>
+      <table id="live"><thead><tr><th>Model</th><th>Scored forecasts</th><th>QLIKE</th></tr></thead><tbody></tbody></table>
+      <p class="note">QLIKE on forecasts whose 21-day window has passed; lower is better.</p>
+    </section>
+  </div>
+
+  <h2>Test-set results (2025–2026, unseen data)</h2>
+  <table id="metrics"><thead><tr><th>Model</th><th>Stock-days</th><th>QLIKE</th><th>RMSE</th></tr></thead><tbody></tbody></table>
+
+  <h2>Volatility-managed portfolio backtest</h2>
+  <p class="note">Proposal rule: hold the full amount when forecast volatility is at or below the stock's normal level, otherwise scale down. Rebalanced every 21 sessions with a 0.1% trading cost.</p>
+  <table id="backtests"><thead><tr><th>Strategy</th><th>Total return</th><th>Annual vol</th><th>Sharpe</th><th>Max drawdown</th></tr></thead><tbody></tbody></table>
+
+  <h2>Volatility prediction market</h2>
+  <p class="note">Each model trades binary contracts ("will 21-day volatility exceed normal?") in a C++ order book. Profit means its forecasts beat the other models' consensus.</p>
+  <table id="market"><thead><tr><th>Agent</th><th>P&amp;L ($)</th><th>Brier</th><th>Volume</th></tr></thead><tbody></tbody></table>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const pct = (x, d = 1) => x == null ? "—" : (x * 100).toFixed(d) + "%";
+const num = (x, d = 2) => x == null ? "—" : Number(x).toFixed(d);
+const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
+const rows = (sel, list, fn) => { $(sel + " tbody").innerHTML = list.map(fn).join(""); };
+
+async function loadLatest() {
+  const data = await get("/api/forecasts/latest");
+  const when = data.last_updated ? new Date(data.last_updated).toLocaleString() : "never";
+  $("#status").textContent = `Session ${data.latest_session ?? "—"} · updated ${when}`;
+  const main = data.forecasts.filter((f) => f.model === "xgboost").sort((a, b) => b.prediction - a.prediction);
+  const max = Math.max(...main.map((f) => f.prediction), 1);
+  rows("#latest", main, (f) => `<tr data-t="${f.ticker}"><td>${f.ticker}</td>
+    <td>${num(f.prediction, 1)}%<span class="bar" style="width:${(60 * f.prediction / max).toFixed(0)}px"></span></td>
+    <td>${num(f.rv_21, 1)}%</td><td>${f.rv_21 ? (f.prediction - f.rv_21 > 0 ? "+" : "") + num(f.prediction - f.rv_21, 1) : "—"}</td></tr>`);
+  $("#latest tbody").onclick = (e) => { const tr = e.target.closest("tr"); if (tr) loadHistory(tr.dataset.t); };
+  if (main[0]) loadHistory(main[0].ticker);
+}
+
+async function loadHistory(ticker) {
+  document.querySelectorAll("#latest tr").forEach((tr) => tr.classList.toggle("sel", tr.dataset.t === ticker));
+  $("#hist-title").textContent = `History: ${ticker}`;
+  const data = (await get(`/api/history/${ticker}?days=250`)).reverse();
+  const series = (model, key) => data.filter((d) => d.model === model && d[key] != null).map((d) => [new Date(d.forecast_date), d[key]]);
+  const lines = [[series("xgboost", "prediction"), "var(--accent)"], [series("har", "prediction"), "var(--har)"], [series("xgboost", "realised"), "var(--real)"]];
+  const pts = lines.flatMap((l) => l[0]);
+  const svg = $("#chart");
+  if (!pts.length) { svg.innerHTML = '<text x="20" y="40">No history yet</text>'; return; }
+  const W = 520, H = 280, L = 40, B = 24, T = 10, R = 10;
+  const t0 = Math.min(...pts.map((p) => +p[0])), t1 = Math.max(...pts.map((p) => +p[0]));
+  const v1 = Math.max(...pts.map((p) => p[1])) * 1.1;
+  const x = (t) => L + (W - L - R) * (t - t0) / Math.max(t1 - t0, 1), y = (v) => H - B - (H - B - T) * v / v1;
+  let out = "";
+  for (let k = 0; k <= 4; k++) { const v = v1 * k / 4; out += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(0)}</text>`; }
+  out += `<text x="${L}" y="${H - 6}">${new Date(t0).toISOString().slice(0, 10)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${new Date(t1).toISOString().slice(0, 10)}</text>`;
+  for (const [s, c] of lines) if (s.length) out += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${s.map((p) => x(+p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join(" ")}"/>`;
+  svg.innerHTML = out;
+}
+
+async function loadResearch() {
+  const r = await get("/api/research");
+  rows("#live", r.live, (m) => `<tr><td>${m.model}</td><td>${m.scored}</td><td>${num(m.qlike, 4)}</td></tr>`);
+  rows("#metrics", r.metrics, (m) => `<tr><td>${m.label ?? m.model}</td><td>${m.rows}</td><td>${num(m.qlike, 4)}</td><td>${num(m.rmse, 2)}</td></tr>`);
+  rows("#backtests", r.backtests.filter((b) => b.rule !== "target_daily"),
+       (b) => `<tr><td>${b.strategy}</td><td>${pct(b.total_return)}</td><td>${pct(b.annual_vol)}</td><td>${num(b.sharpe)}</td><td>${pct(b.max_drawdown)}</td></tr>`);
+  rows("#market", r.market, (a) => `<tr><td>${a.model}</td><td>${num(a.pnl)}</td><td>${num(a.brier, 4)}</td><td>${a.volume}</td></tr>`);
+}
+
+loadLatest().catch((e) => { $("#status").innerHTML = `<span class="err">Could not load forecasts</span>`; console.error(e); });
+loadResearch().catch(console.error);
+</script>
+</body>
+</html>

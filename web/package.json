@@ -1,0 +1,6 @@
+{
+  "name": "sti-volatility",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}
