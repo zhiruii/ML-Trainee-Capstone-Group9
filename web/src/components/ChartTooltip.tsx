@@ -22,3 +22,14 @@ export function ChartTooltip({ active, payload, label, format, labelFormat }: To
     </div>
   );
 }
+
+/** Single-line category label for horizontal bar charts (Recharts' default tick wraps long names). */
+export function AxisLabel({ x, y, payload, fill, fontSize = 11.5 }: {
+  x?: number; y?: number; payload?: { value: string }; fill: string; fontSize?: number;
+}) {
+  return (
+    <text x={x} y={y} dy={4} textAnchor="end" fill={fill} fontSize={fontSize} fontWeight={600}>
+      {payload?.value}
+    </text>
+  );
+}
