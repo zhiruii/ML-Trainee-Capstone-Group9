@@ -27,7 +27,7 @@ export function StatCard({ label, value, sub, icon, accent = "blue", badge }: {
             </div>
           )}
         </div>
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 min-h-[2.75rem]">
           <div className="text-2xl sm:text-3xl font-black tracking-tight tabular-nums">{value}</div>
           {badge}
         </div>

@@ -31,28 +31,28 @@ export default function Market({ research }: { research: { data?: Research; erro
       <Card title="How the market works"
             subtitle="Every 21 sessions each stock lists a binary contract: “Will realised 21-day volatility exceed this stock's normal level?” It pays $1 if yes. Each model is a trading agent that prices the contract from its own forecast and quotes in a C++ price-time priority order book. P&L is zero-sum, so profit means a model's forecasts carried information the others lacked.">
         <div className="grid gap-6 xl:grid-cols-2">
-          <div>
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Agent P&amp;L ($)</h3>
-            <ResponsiveContainer width="100%" height={360}>
+          <div className="chart-panel">
+            <h3 className="chart-panel-title">Agent P&amp;L ($)</h3>
+            <ResponsiveContainer width="100%" height={480}>
               <BarChart data={agents} layout="vertical" margin={{ left: 12, right: 24 }}>
                 <CartesianGrid horizontal={false} stroke={c.grid} />
                 <XAxis type="number" stroke={c.border} />
-                <YAxis type="category" dataKey="name" width={170} stroke={c.border} interval={0} />
+                <YAxis type="category" dataKey="name" width={210} stroke={c.border} interval={0} />
                 <ReferenceLine x={0} stroke={c.faint} />
                 <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => `$${v.toFixed(2)}`} />} />
-                <Bar dataKey="pnl" name="P&L" radius={4} barSize={16}>
+                <Bar isAnimationActive={false} dataKey="pnl" name="P&L" radius={4} barSize={24}>
                   {agents.map((a) => <Cell key={a.model} fill={a.pnl >= 0 ? c.emerald : c.rose} fillOpacity={0.8} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div>
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink-muted)] mb-2">Calibration vs profit</h3>
-            <ResponsiveContainer width="100%" height={360}>
-              <ScatterChart margin={{ left: 0, right: 16, top: 8 }}>
+          <div className="chart-panel">
+            <h3 className="chart-panel-title">Calibration vs profit</h3>
+            <ResponsiveContainer width="100%" height={480}>
+              <ScatterChart margin={{ left: 0, right: 16, top: 8, bottom: 24 }}>
                 <CartesianGrid stroke={c.grid} />
                 <XAxis type="number" dataKey="brier" name="Brier" domain={["auto", "auto"]} stroke={c.border}
-                       tickFormatter={(v) => v.toFixed(3)} label={{ value: "Brier score (lower is better)", position: "insideBottom", offset: -4, fill: c.muted, fontSize: 11 }} />
+                       tickFormatter={(v) => v.toFixed(3)} label={{ value: "Brier score (lower is better)", position: "insideBottom", offset: -16, fill: c.muted, fontSize: 11 }} />
                 <YAxis type="number" dataKey="pnl" name="P&L" stroke={c.border} />
                 <ZAxis type="number" dataKey="volume" range={[60, 260]} />
                 <ReferenceLine y={0} stroke={c.faint} />
@@ -65,7 +65,7 @@ export default function Market({ research }: { research: { data?: Research; erro
                     </div>
                   ) : null;
                 }} />
-                <Scatter data={agents}>
+                <Scatter isAnimationActive={false} data={agents}>
                   {agents.map((a) => <Cell key={a.model} fill={a.pnl >= 0 ? c.emerald : c.rose} />)}
                 </Scatter>
               </ScatterChart>
@@ -76,12 +76,12 @@ export default function Market({ research }: { research: { data?: Research; erro
 
       <Card title="Agent leaderboard">
         <table className="data-table">
-          <thead><tr><th>#</th><th>Agent</th><th>P&amp;L</th><th>Brier</th><th>Log loss</th><th>Learned error σ</th><th>Volume</th></tr></thead>
+          <thead><tr><th>#</th><th className="!text-left">Agent</th><th>P&amp;L</th><th>Brier</th><th>Log loss</th><th>Learned error σ</th><th>Volume</th></tr></thead>
           <tbody>
             {agents.map((a, i) => (
               <tr key={a.model}>
                 <td>{i + 1}</td>
-                <td className="!text-right font-bold">{a.name}</td>
+                <td className="!text-left font-bold">{a.name}</td>
                 <td className={a.pnl >= 0 ? "text-[var(--emerald)] font-extrabold" : "text-[var(--rose)] font-extrabold"}>
                   {a.pnl >= 0 ? "+" : "−"}${Math.abs(a.pnl).toFixed(2)}
                 </td>
