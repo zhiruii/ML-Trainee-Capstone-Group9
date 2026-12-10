@@ -30,12 +30,20 @@ from models.xgb_report import diebold_mariano, format_p, markdown_table
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 EXCLUDED = "Y92.SI"
 ALL_MODELS = {
-    "hist_avg": "Historical average", "last_month": "Last month repeats", "ewma": "EWMA (0.94)",
-    "garch": "GARCH(1,1)", "har_stock": "HAR (per stock)", "har": "HAR (pooled)",
-    "xgboost_stock": "XGBoost: stock", "xgboost_stock_sti": "XGBoost: stock + STI",
-    "xgboost": "XGBoost: stock + STI + US", "xgboost_crypto": "XGBoost: + crypto",
-    "walkforward_har": "HAR pooled, walk-forward", "walkforward_xgboost_stock": "XGBoost stock, walk-forward",
-    "walkforward_xgboost_best": "XGBoost, walk-forward since 2008", "walkforward_har_best": "HAR, walk-forward since 2000",
+    "hist_avg": "Historical average",
+    "last_month": "Last month repeats",
+    "ewma": "EWMA (λ = 0.94)",
+    "garch": "GARCH(1,1)",
+    "har_stock": "HAR (per stock)",
+    "har": "HAR (pooled)",
+    "xgboost_stock": "XGBoost (stock)",
+    "xgboost_stock_sti": "XGBoost (stock + STI)",
+    "xgboost": "XGBoost (stock + STI + US)",
+    "xgboost_crypto": "XGBoost (stock + STI + US + crypto)",
+    "walkforward_har": "HAR (pooled), walk-forward",
+    "walkforward_xgboost_stock": "XGBoost (stock), walk-forward",
+    "walkforward_xgboost_best": "XGBoost (stock + STI + US), walk-forward from 2008",
+    "walkforward_har_best": "HAR (pooled), walk-forward from 2000",
 }
 EXTERNAL_FACTORS = ["vix", "fear_premium", "spx_ret_1", "sti_rv_21", "sti_drawdown_252"] + CRYPTO_FEATURES
 
@@ -213,7 +221,7 @@ def factor_validation(panel: pd.DataFrame, table: pd.DataFrame) -> list:
     lines += [f"Factors with a significant individual slope (p < 0.05): {', '.join(sig) if sig else 'none'}. "
               "Slopes are in log-volatility units per one standard deviation of the factor "
               "(0.05 is roughly a 5% under-forecast by GARCH). These are in-sample associations, not out-of-sample gains; "
-              "section 2's `XGBoost: + crypto` row is the out-of-sample test for the Binance features.", ""]
+              "section 2's `XGBoost (stock + STI + US + crypto)` row is the out-of-sample test for the Binance features.", ""]
     return lines
 
 

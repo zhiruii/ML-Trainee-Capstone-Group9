@@ -45,11 +45,21 @@ export const STOCK_NAMES: Record<string, string> = {
 };
 
 export const MODEL_LABELS: Record<string, string> = {
-  hist_avg: "Historical average", last_month: "Last month repeats", ewma: "EWMA (0.94)", garch: "GARCH(1,1)",
-  har_stock: "HAR (per stock)", har: "HAR (pooled)", xgboost_stock: "XGBoost: stock", xgboost_stock_sti: "XGBoost: stock + STI",
-  xgboost: "XGBoost: stock + STI + US", xgboost_crypto: "XGBoost: + crypto", walkforward_har: "HAR, walk-forward",
-  walkforward_xgboost_stock: "XGBoost stock, walk-forward", walkforward_xgboost_best: "XGBoost, walk-forward since 2008",
-  walkforward_har_best: "HAR, walk-forward since 2000", buy_and_hold: "Buy and hold",
+  hist_avg: "Historical average",
+  last_month: "Last month repeats",
+  ewma: "EWMA (λ = 0.94)",
+  garch: "GARCH(1,1)",
+  har_stock: "HAR (per stock)",
+  har: "HAR (pooled)",
+  xgboost_stock: "XGBoost (stock)",
+  xgboost_stock_sti: "XGBoost (stock + STI)",
+  xgboost: "XGBoost (stock + STI + US)",
+  xgboost_crypto: "XGBoost (stock + STI + US + crypto)",
+  walkforward_har: "HAR (pooled), walk-forward",
+  walkforward_xgboost_stock: "XGBoost (stock), walk-forward",
+  walkforward_xgboost_best: "XGBoost (stock + STI + US), walk-forward from 2008",
+  walkforward_har_best: "HAR (pooled), walk-forward from 2000",
+  buy_and_hold: "Buy and hold",
 };
 
 export const label = (model: string) => MODEL_LABELS[model] ?? model;

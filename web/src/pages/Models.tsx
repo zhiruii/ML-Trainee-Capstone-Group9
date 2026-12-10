@@ -39,7 +39,7 @@ export default function Models({ research }: { research: { data?: Research; erro
             <BarChart data={chartData} layout="vertical" margin={{ left: 12, right: 24 }}>
               <CartesianGrid horizontal={false} stroke={c.grid} />
               <XAxis type="number" domain={[0, "auto"]} stroke={c.border} />
-              <YAxis type="category" dataKey="name" width={210} stroke={c.border} interval={0} />
+              <YAxis type="category" dataKey="name" width={300} stroke={c.border} interval={0} />
               <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => v.toFixed(4)} />} />
               <Bar isAnimationActive={false} dataKey="qlike" name="QLIKE" radius={[0, 6, 6, 0]} barSize={24}>
                 {chartData.map((m) => <Cell key={m.model} fill={colour[FAMILY(m.model)]} />)}

@@ -48,18 +48,18 @@ Snapshot `2026-12-05`. Thai Beverage excluded. Crypto data: Binance BTCUSDT/ETHU
 | Model | QLIKE | RMSE | DM vs GARCH | p | DM vs HAR | p | MZ a | MZ b | MZ R² | Wald p |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | GARCH(1,1) | 0.3288 | 9.480 | — | — | -2.27 | 0.023 | 13.61 | 0.32 | 0.02 | < 0.001 |
-| XGBoost stock, walk-forward | 0.3309 | 8.971 | 0.14 | 0.891 | -3.23 | 0.001 | 12.91 | 0.36 | 0.03 | < 0.001 |
-| XGBoost, walk-forward since 2008 | 0.3322 | 9.481 | 0.19 | 0.853 | -2.60 | 0.009 | 16.74 | 0.18 | 0.03 | < 0.001 |
-| XGBoost: stock | 0.3374 | 9.139 | 0.55 | 0.581 | -2.54 | 0.011 | 13.69 | 0.32 | 0.03 | < 0.001 |
-| XGBoost: stock + STI + US | 0.3404 | 9.926 | 0.65 | 0.515 | -1.78 | 0.076 | 17.54 | 0.15 | 0.02 | < 0.001 |
-| XGBoost: stock + STI | 0.3462 | 9.998 | 0.77 | 0.440 | -1.38 | 0.168 | 17.75 | 0.14 | 0.02 | < 0.001 |
-| HAR, walk-forward since 2000 | 0.3485 | 9.397 | 2.14 | 0.032 | -0.89 | 0.371 | 12.89 | 0.35 | 0.03 | < 0.001 |
+| XGBoost (stock), walk-forward | 0.3309 | 8.971 | 0.14 | 0.891 | -3.23 | 0.001 | 12.91 | 0.36 | 0.03 | < 0.001 |
+| XGBoost (stock + STI + US), walk-forward from 2008 | 0.3322 | 9.481 | 0.19 | 0.853 | -2.60 | 0.009 | 16.74 | 0.18 | 0.03 | < 0.001 |
+| XGBoost (stock) | 0.3374 | 9.139 | 0.55 | 0.581 | -2.54 | 0.011 | 13.69 | 0.32 | 0.03 | < 0.001 |
+| XGBoost (stock + STI + US) | 0.3404 | 9.926 | 0.65 | 0.515 | -1.78 | 0.076 | 17.54 | 0.15 | 0.02 | < 0.001 |
+| XGBoost (stock + STI) | 0.3462 | 9.998 | 0.77 | 0.440 | -1.38 | 0.168 | 17.75 | 0.14 | 0.02 | < 0.001 |
+| HAR (pooled), walk-forward from 2000 | 0.3485 | 9.397 | 2.14 | 0.032 | -0.89 | 0.371 | 12.89 | 0.35 | 0.03 | < 0.001 |
 | HAR (per stock) | 0.3496 | 9.190 | 0.98 | 0.326 | -1.63 | 0.104 | 14.38 | 0.30 | 0.03 | < 0.001 |
 | HAR (pooled) | 0.3666 | 9.436 | 2.27 | 0.023 | — | — | 15.01 | 0.27 | 0.03 | < 0.001 |
-| XGBoost: + crypto | 0.3680 | 10.409 | 2.35 | 0.019 | 0.09 | 0.931 | 18.77 | 0.09 | 0.01 | < 0.001 |
-| HAR pooled, walk-forward | 0.3680 | 9.412 | 2.25 | 0.025 | 1.42 | 0.155 | 15.05 | 0.27 | 0.03 | < 0.001 |
+| XGBoost (stock + STI + US + crypto) | 0.3680 | 10.409 | 2.35 | 0.019 | 0.09 | 0.931 | 18.77 | 0.09 | 0.01 | < 0.001 |
+| HAR (pooled), walk-forward | 0.3680 | 9.412 | 2.25 | 0.025 | 1.42 | 0.155 | 15.05 | 0.27 | 0.03 | < 0.001 |
 | Historical average | 0.3919 | 10.482 | 1.90 | 0.058 | 0.53 | 0.598 | — | — | — | — |
-| EWMA (0.94) | 0.4606 | 10.189 | 2.59 | 0.010 | 2.49 | 0.013 | 18.59 | 0.10 | 0.01 | < 0.001 |
+| EWMA (λ = 0.94) | 0.4606 | 10.189 | 2.59 | 0.010 | 2.49 | 0.013 | 18.59 | 0.10 | 0.01 | < 0.001 |
 | Last month repeats | 0.5793 | 11.082 | 4.08 | 0.000 | 4.52 | 0.000 | 18.41 | 0.11 | 0.01 | < 0.001 |
 
 ## 3. Validating volatility against external factors
@@ -98,4 +98,4 @@ Joint regression on 909 days, R² = 0.162:
 | btc_rv_21 | +0.0839 | 0.030 |
 | eth_rv_21 | -0.0530 | 0.047 |
 
-Factors with a significant individual slope (p < 0.05): fear_premium, spx_ret_1, sti_rv_21, btc_ret_1. Slopes are in log-volatility units per one standard deviation of the factor (0.05 is roughly a 5% under-forecast by GARCH). These are in-sample associations, not out-of-sample gains; section 2's `XGBoost: + crypto` row is the out-of-sample test for the Binance features.
+Factors with a significant individual slope (p < 0.05): fear_premium, spx_ret_1, sti_rv_21, btc_ret_1. Slopes are in log-volatility units per one standard deviation of the factor (0.05 is roughly a 5% under-forecast by GARCH). These are in-sample associations, not out-of-sample gains; section 2's `XGBoost (stock + STI + US + crypto)` row is the out-of-sample test for the Binance features.

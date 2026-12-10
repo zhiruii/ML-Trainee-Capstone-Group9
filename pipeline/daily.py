@@ -11,9 +11,10 @@
 """
 
 import argparse
+import json
 import tempfile
 import traceback
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
@@ -53,7 +54,7 @@ def drop_unlisted_holidays(cleaned: pd.DataFrame) -> pd.DataFrame:
 def build_forecasts(tmp: Path) -> pd.DataFrame:
     end = datetime.now(SG_TIME).date().isoformat()
     raw = download_snapshot(tmp / "raw", end)
-    info = __import__("json").loads((raw / "download_info.json").read_text())
+    info = json.loads((raw / "download_info.json").read_text())
     if info["status"] != "complete":
         raise RuntimeError(f"Incomplete download: {info.get('failed_tickers')}")
     cleaned_dir = clean_snapshot(raw, tmp / "cleaned", tmp / "data_quality.md")

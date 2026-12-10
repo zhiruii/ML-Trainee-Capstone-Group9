@@ -37,7 +37,7 @@ export default function Market({ research }: { research: { data?: Research; erro
               <BarChart data={agents} layout="vertical" margin={{ left: 12, right: 24 }}>
                 <CartesianGrid horizontal={false} stroke={c.grid} />
                 <XAxis type="number" stroke={c.border} />
-                <YAxis type="category" dataKey="name" width={210} stroke={c.border} interval={0} />
+                <YAxis type="category" dataKey="name" width={300} stroke={c.border} interval={0} />
                 <ReferenceLine x={0} stroke={c.faint} />
                 <Tooltip cursor={{ fill: c.grid, opacity: 0.4 }} content={<ChartTooltip format={(v) => `$${v.toFixed(2)}`} />} />
                 <Bar isAnimationActive={false} dataKey="pnl" name="P&L" radius={4} barSize={24}>
