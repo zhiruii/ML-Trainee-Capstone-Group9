@@ -35,7 +35,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-[var(--border)] bg-[var(--panel)]/80 backdrop-blur sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[var(--brown)] text-white grid place-items-center font-serif font-extrabold text-sm">SV</div>
             <div>
@@ -46,9 +46,9 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <span className={`pill ${fresh ? "pill-green" : "pill-amber"}`}>
               <span className={`dot ${fresh ? "dot-green" : "dot-amber"} animate-pulse-soft`} />
-              {latest.data?.latest_session ? `Market data to ${shortDate(latest.data.latest_session)}` : "Loading"}
+              {latest.data?.latest_session ? `Data Pulled - ${shortDate(latest.data.latest_session)}` : "Loading"}
             </span>
-            {updated && <span className="hidden md:inline text-xs text-[var(--ink-muted)] font-semibold">Last updated {sgTime(updated)}</span>}
+            {updated && <span className="pill pill-rose hidden md:inline-flex">Updated {sgTime(updated)}</span>}
             <a className="btn-secondary-inst !p-2" href="https://github.com/zhiruii/ML-Trainee-Capstone-Group9" target="_blank" rel="noreferrer" aria-label="GitHub">
               <Github className="w-4 h-4" />
             </a>
@@ -57,13 +57,12 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-6 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">STI Volatility Outlook</h1>
             <p className="text-sm text-[var(--ink-secondary)] font-medium mt-1 max-w-2xl">
-              Expected volatility of each Straits Times Index stock over the next 21 trading days,
-              annualised and on the same scale as the VIX. Refreshed after every SGX close.
+              21-day volatility forecasts for every STI stock, in VIX units. Updated after each SGX close.
             </p>
           </div>
           <Tabs tabs={TABS} active={tab} onChange={setTab} />

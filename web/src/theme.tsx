@@ -8,7 +8,7 @@ const LIGHT = {
 };
 const DARK: typeof LIGHT = {
   brown: "#e0954f", blue: "#60a5fa", emerald: "#34d399", rose: "#f87171", amber: "#fbbf24",
-  ink: "#fdfbf7", muted: "#9c8e80", faint: "#6b5d50", grid: "#2b1f16", border: "#332419", panel: "#1a130e",
+  ink: "#fdfbf7", muted: "#bcae9f", faint: "#8a7a6b", grid: "#3a2b20", border: "#4a3628", panel: "#1d1611",
 };
 export type Colors = typeof LIGHT;
 

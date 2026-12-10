@@ -8,7 +8,7 @@ import { Card } from "../components/Card";
 import { StatCard } from "../components/StatCard";
 import { ChartTooltip } from "../components/ChartTooltip";
 import { ErrorNote, Skeleton } from "../components/Skeleton";
-import { api, axisDate, fmt, LatestResponse, riskBand, shortDate, STOCK_NAMES } from "../api";
+import { api, dayMonth, fmt, LatestResponse, riskBand, shortDate, STOCK_NAMES } from "../api";
 import { useAsync, useThemeColors } from "../hooks";
 
 export default function Forecasts({ latest }: { latest: { data?: LatestResponse; error?: string; loading: boolean } }) {
@@ -110,7 +110,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke={c.grid} />
-                  <XAxis dataKey="date" tickFormatter={axisDate} stroke={c.border} minTickGap={50} />
+                  <XAxis dataKey="date" tickFormatter={dayMonth} stroke={c.border} minTickGap={50} />
                   <YAxis tickFormatter={(v) => `${v}%`} stroke={c.border} domain={["auto", "auto"]} width={48} />
                   <Tooltip content={<ChartTooltip format={(v) => `${v.toFixed(1)}%`} labelFormat={shortDate} />} />
                   <Area isAnimationActive={false} dataKey="realised" name="Realised" stroke={c.brown} fill="url(#realisedFill)" strokeWidth={2} connectNulls />

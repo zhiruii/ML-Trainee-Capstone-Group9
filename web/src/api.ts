@@ -76,9 +76,12 @@ export const fmt = (x: number | null | undefined, digits = 2) => (x == null ? "â
 /** Axis ticks: "Oct 2026". */
 export const axisDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { month: "short", year: "numeric" });
+/** Short-range axis ticks: "9 Oct". */
+export const dayMonth = (iso: string) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short" });
 /** Labels and tooltips: "9 Dec 2026". */
 export const shortDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
-/** Timestamps in Singapore time: "10 Dec 2026, 3:20 pm SGT". */
+/** Timestamps in Singapore time: "10 Dec, 3:20 pm SGT". */
 export const sgTime = (d: Date) =>
-  `${d.toLocaleString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })} SGT`;
+  `${d.toLocaleString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} SGT`;
