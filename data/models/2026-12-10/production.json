@@ -1,0 +1,21 @@
+{
+  "xgboost": {
+    "max_depth": 4,
+    "min_child_weight": 100.0,
+    "rounds": 476,
+    "train_start": "2008-01-01",
+    "train_rows": 122905,
+    "last_target_end": "2026-11-20"
+  },
+  "har": {
+    "train_start": "2000-01-01",
+    "train_rows": 155022,
+    "coefficients": {
+      "rv_1": 0.04512777674392865,
+      "rv_5": 0.1343201088138254,
+      "rv_21": 0.3321035179259817
+    },
+    "intercept": 12.276566249057508
+  },
+  "_note": "Production models: windows chosen by models.window_study; tuned settings from 2026-12-05."
+}

@@ -1,0 +1,6 @@
+{
+  "xgboost": {
+    "max_depth": 4,
+    "min_child_weight": 100.0
+  }
+}

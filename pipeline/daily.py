@@ -29,7 +29,7 @@ from target import add_target
 from features import build_features
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
-MODEL_SNAPSHOT = "2026-12-05"
+MODEL_SNAPSHOT = "2026-12-10"  # trained by models.production (XGBoost since 2008, HAR since 2000)
 MODEL_VERSION = f"xgboost-{MODEL_SNAPSHOT}"
 EXCLUDED = "Y92.SI"
 LOOKBACK_SESSIONS = 60
@@ -77,6 +77,26 @@ def build_forecasts(tmp: Path) -> pd.DataFrame:
     return long
 
 
+def keep_logged_forecasts(records: list[dict], stored: list[dict]) -> list[dict]:
+    """Never rewrite a forecast that is already logged: keep its prediction and model version.
+
+    Only realised volatility and QLIKE (known after 21 sessions) are added to stored rows, so the live
+    record stays a record of forecasts made before the outcome, even after a model change.
+    """
+    logged = {(r["forecast_date"], r["ticker"], r["model"]): r for r in stored}
+    out = []
+    for r in records:
+        old = logged.get((r["forecast_date"], r["ticker"], r["model"]))
+        if old is not None:
+            r = {**r, "prediction": old["prediction"], "model_version": old["model_version"],
+                 "rv_21": old.get("rv_21", r["rv_21"]), "vix": old.get("vix", r["vix"])}
+            if r["realised"] is not None and r["prediction"] > 0:
+                ratio = (r["realised"] / r["prediction"]) ** 2
+                r["qlike"] = float(ratio - np.log(ratio) - 1)
+        out.append(r)
+    return out
+
+
 def to_records(forecasts: pd.DataFrame) -> list[dict]:
     now = datetime.now(timezone.utc).isoformat()
     records = []
@@ -113,6 +133,10 @@ if __name__ == "__main__":
         print(forecasts.loc[forecasts["date"].eq(latest) & forecasts["model"].eq("xgboost"),
                             ["ticker", "prediction"]].round(2).to_string(index=False))
         if db:
+            start = min(r["forecast_date"] for r in records)
+            stored = db.select_all(f"forecasts?forecast_date=gte.{start}"
+                                   "&select=forecast_date,ticker,model,prediction,model_version,rv_21,vix")
+            records = keep_logged_forecasts(records, stored)
             db.upsert("forecasts", records, on_conflict="forecast_date,ticker,model")
             db.update("pipeline_runs", f"id=eq.{run['id']}", {
                 "status": "success", "rows_written": len(records), "latest_session": latest.date().isoformat(),

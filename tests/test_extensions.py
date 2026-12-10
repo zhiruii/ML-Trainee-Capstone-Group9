@@ -57,3 +57,19 @@ class HolidayTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiveRecordTests(unittest.TestCase):
+    def test_logged_forecast_is_not_rewritten(self):
+        from pipeline.daily import keep_logged_forecasts
+        new = [{"forecast_date": "2026-11-01", "ticker": "A.SI", "model": "xgboost", "model_version": "v2",
+                "prediction": 30.0, "rv_21": 20.0, "vix": 15.0, "realised": 25.0, "qlike": 0.0},
+               {"forecast_date": "2026-12-09", "ticker": "A.SI", "model": "xgboost", "model_version": "v2",
+                "prediction": 31.0, "rv_21": 21.0, "vix": 16.0, "realised": None, "qlike": None}]
+        stored = [{"forecast_date": "2026-11-01", "ticker": "A.SI", "model": "xgboost", "model_version": "v1",
+                   "prediction": 20.0, "rv_21": 19.0, "vix": 14.0}]
+        out = keep_logged_forecasts(new, stored)
+        self.assertEqual((out[0]["prediction"], out[0]["model_version"]), (20.0, "v1"))
+        ratio = (25.0 / 20.0) ** 2
+        self.assertAlmostEqual(out[0]["qlike"], ratio - np.log(ratio) - 1)
+        self.assertEqual((out[1]["prediction"], out[1]["model_version"]), (31.0, "v2"))  # new day: new model
