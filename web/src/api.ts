@@ -27,7 +27,9 @@ export interface MLResults {
   ridge: { alpha: number; rows: number; models: { model: string; qlike: number; rmse: number; dm: number | null; p: number | null }[] };
   classifiers_cv: Record<string, { label: string; param: string; best: number; scores: { value: number; log_loss: number }[] }>;
   importance: { feature: string; importance: number }[];
-  monte_carlo: { paths: number; coverage: number; below: number; above: number };
+  monte_carlo: { paths: number; coverage: number; below: number; above: number;
+    example: { ticker: string; date: string; strike: number; realised: number; p_above: number; q05: number; q95: number;
+      mean: number; histogram: { rv: number; share: number }[] } };
   probabilities: { contracts: number; dates: number; base_rate: number; best_engine: { model: string; brier: number };
     rows: { name: string; brier: number; log_loss: number }[] };
   agents: MLAgent[];

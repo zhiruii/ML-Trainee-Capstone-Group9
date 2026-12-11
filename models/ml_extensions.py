@@ -310,6 +310,24 @@ def monte_carlo(panel: pd.DataFrame, contracts: pd.DataFrame, garch_models: dict
     return contracts.merge(mc, on=["date", "ticker"])
 
 
+def mc_example(panel: pd.DataFrame, test: pd.DataFrame, garch_models: dict, ticker: str = "D05.SI") -> dict:
+    """Histogram of one contract's simulated volatility (the stock's last test listing), for the dashboard."""
+    row = test.loc[test["ticker"].eq(ticker)].sort_values("date").iloc[-1]
+    fitted = garch_models[ticker]
+    stock = panel.loc[panel["ticker"].eq(ticker) & (panel["date"] >= VALIDATION_START)].sort_values("date")
+    h = pd.Series(garch_next_variance(stock, fitted).to_numpy(), index=stock["date"].to_numpy())[row["date"]]
+    shocks = fitted.std_resid.dropna().to_numpy()
+    shocks = (shocks - shocks.mean()) / shocks.std()
+    rv = simulate_rv(h, tuple(fitted.params[k] for k in ["omega", "alpha[1]", "beta[1]"]), shocks,
+                     np.random.default_rng(SEED))
+    counts, edges = np.histogram(rv, bins=np.linspace(np.quantile(rv, 0.001), np.quantile(rv, 0.995), 31))
+    return {"ticker": ticker, "date": row["date"].strftime("%Y-%m-%d"), "strike": float(row["strike"]),
+            "realised": float(row["target"]), "p_above": float(np.mean(rv > row["strike"])),
+            "q05": float(np.quantile(rv, 0.05)), "q95": float(np.quantile(rv, 0.95)), "mean": float(rv.mean()),
+            "histogram": [{"rv": round(float((lo + hi) / 2), 2), "share": float(n / len(rv))}
+                          for lo, hi, n in zip(edges[:-1], edges[1:], counts)]}
+
+
 # ---------------------------------------------------------------- contracts and market price
 def lognormal_prob(forecast, strike, sigma):
     """The engine's agent rule: log(target) ~ N(log(forecast) - sigma^2/2, sigma^2)."""
@@ -603,6 +621,7 @@ def main(snapshot: Path, contracts_csv: Path) -> None:
                     "regime": ["< -1", "-1..1", "> 1"][r.regime], "action": "buy" if r.action > 0 else "sell",
                     "contracts": int(r.visits)} for r in active.itertuples()],
     }
+    dash["monte_carlo"]["example"] = mc_example(panel, test, joblib.load(model_dir / "garch.joblib"))
     web_json = PROJECT_DIR / "web" / "public" / "ml_results.json"
     web_json.parent.mkdir(parents=True, exist_ok=True)
     web_json.write_text(json.dumps(dash, indent=1, default=float), encoding="utf-8")

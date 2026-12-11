@@ -133,7 +133,7 @@ def stage_ui() -> None:
         "models": ["QLIKE on unseen test data", "GARCH(1,1)", "Live track record"],
         "backtest": ["Account value", "Buy and hold", "Strategy comparison"],
         "market": ["How the market works", "Agent leaderboard", "XGBoost (stock), walk-forward"],
-        "ml": ["Volatility regimes (z-score)", "Contract probabilities", "Q-learning agent", "Decision tree: bias vs variance"],
+        "ml": ["Volatility regimes by z-score", "Contract probability accuracy", "Monte Carlo simulation", "Q-learning agent", "Decision tree depth"],
     }
     for theme in ["light", "dark"]:
         for tab, words in expectations.items():
