@@ -58,13 +58,13 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="STI average forecast" value={`${avg.toFixed(1)}%`} accent="brown" icon={<Gauge className="w-4 h-4" />}
                   badge={<span className={`pill pill-${riskBand(avg).tone}`}>{riskBand(avg).label}</span>}
-                  sub="Mean next-21-day volatility across 29 stocks" />
+                  sub="Mean 21-day forecast across 29 stocks" />
         <StatCard label="Highest forecast" value={top ? `${top.prediction.toFixed(1)}%` : "—"} accent="rose" icon={<Flame className="w-4 h-4" />}
                   sub={top ? `${top.name} (${top.ticker})` : ""} />
         <StatCard label="Elevated or high" value={`${elevated} / ${rows.length}`} accent="amber" icon={<Activity className="w-4 h-4" />}
                   sub="Stocks forecast at 20% annualised or above" />
         <StatCard label="US VIX (prior close)" value={fmt(vix, 1)} accent="blue" icon={<Globe2 className="w-4 h-4" />}
-                  sub="Forward-looking US fear, used as a model input" />
+                  sub="S&P 500 30-day implied volatility; a model input" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
@@ -120,7 +120,7 @@ export default function Forecasts({ latest }: { latest: { data?: LatestResponse;
               </ResponsiveContainer>
             )}
             <p className="text-xs text-[var(--ink-muted)] font-medium mt-3">
-              Realised volatility appears once each forecast's 21-session window has passed.
+              Realised volatility appears once each forecast's 21-day window has passed.
             </p>
           </Card>
 

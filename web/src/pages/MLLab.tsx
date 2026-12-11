@@ -9,6 +9,10 @@ import { useThemeColors } from "../hooks";
 
 const pct = (x: number | null | undefined, d = 1) => (x == null ? "—" : `${(100 * x).toFixed(d)}%`);
 const signed = (x: number, d = 0) => `${x >= 0 ? "+" : "−"}$${Math.abs(x).toFixed(d)}`;
+const PROB_NAMES: Record<string, string> = {
+  "Proxy market (median agent)": "Median model probability",
+  "Monte Carlo (GARCH-FHS)": "Monte Carlo (GARCH, resampled shocks)",
+};
 const BUCKETS: Record<string, string> = {
   "(-inf, -2.0]": "< −2", "(-2.0, -1.0]": "−2 to −1", "(-1.0, 0.0]": "−1 to 0",
   "(0.0, 1.0]": "0 to 1", "(1.0, 2.0]": "1 to 2", "(2.0, inf]": "> 2",
@@ -40,20 +44,20 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Best contract probability" value={fmt(best.brier, 4)} accent="emerald" icon={<Target className="w-4 h-4" />}
-                  sub={`Brier · ${best.name} (market ${fmt(market.brier, 4)})`} />
-        <StatCard label="Ridge log-HAR RMSE" value={fmt(ridge.rmse, 2)} accent="blue" icon={<Sigma className="w-4 h-4" />}
-                  sub={`QLIKE ${fmt(ridge.qlike, 4)} · vol points, test 2025-26`} />
-        <StatCard label="Monte Carlo 90% band" value={pct(d.monte_carlo.coverage)} accent="amber" icon={<Dice5 className="w-4 h-4" />}
-                  sub={`of outcomes inside · ${d.monte_carlo.paths.toLocaleString()} paths per contract`} />
+        <StatCard label="Best Brier score" value={fmt(best.brier, 4)} accent="emerald" icon={<Target className="w-4 h-4" />}
+                  sub={`${best.name} · market price ${fmt(market.brier, 4)}`} />
+        <StatCard label="Ridge regression RMSE" value={fmt(ridge.rmse, 2)} accent="blue" icon={<Sigma className="w-4 h-4" />}
+                  sub={`Vol points on 2025-26 test · QLIKE ${fmt(ridge.qlike, 4)}`} />
+        <StatCard label="Monte Carlo 90% coverage" value={pct(d.monte_carlo.coverage)} accent="amber" icon={<Dice5 className="w-4 h-4" />}
+                  sub="Realised vol inside the simulated 90% band" />
         <StatCard label="Q-learning agent" value={signed(rl.pnl)} accent={rl.pnl >= 0 ? "emerald" : "rose"} icon={<Bot className="w-4 h-4" />}
-                  sub={`${rl.trades} trades · t = ${fmt(rl.t, 2)}`} />
+                  sub={`${rl.trades} trades on 2025-26 test · t-stat ${fmt(rl.t, 2)}`} />
       </div>
 
       <Card title="Volatility regimes by z-score"
-            subtitle="P(next 21-day vol > normal) by rv21_z: the higher the z-score, the likelier volatility stays elevated.">
+            subtitle="Z-score = log 21-day vol vs the stock's trailing 252-day mean, in standard deviations; high z means high vol tends to persist.">
         <div className="chart-panel">
-          <h3 className="chart-panel-title">Chance next month's volatility exceeds normal, by rv21_z</h3>
+          <h3 className="chart-panel-title">P(next 21-day vol &gt; normal) by volatility z-score</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={regimes} margin={{ left: 0, right: 12 }}>
               <CartesianGrid vertical={false} stroke={c.grid} />
@@ -77,7 +81,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
             <tbody>
               {probs.map((r, i) => (
                 <tr key={r.name}>
-                  <td>{r.name}</td>
+                  <td>{PROB_NAMES[r.name] ?? r.name}</td>
                   <td className={i === 0 ? "font-extrabold text-[var(--emerald)]" : ""}>{fmt(r.brier, 4)}</td>
                   <td>{fmt(r.log_loss, 4)}</td>
                 </tr>
@@ -87,7 +91,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
         </Card>
 
         <Card title="Ridge regression vs existing models"
-              subtitle={`Ridge on log vol + z-scores over ${d.ridge.rows.toLocaleString()} test stock-days; DM < 0 favours ridge, p < 0.05 is significant.`}>
+              subtitle={`Ridge on log vol + z-scores, ${d.ridge.rows.toLocaleString()} test stock-days; DM < 0 means ridge is better, p < 0.05 significant.`}>
           <div className="table-wrap"><table className="data-table min-w-[480px]">
             <thead><tr><th>Model</th><th>QLIKE</th><th>RMSE</th><th>DM</th><th>p</th></tr></thead>
             <tbody>
@@ -128,7 +132,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
             </ResponsiveContainer>
           </div>
           <div className="chart-panel">
-            <h3 className="chart-panel-title">Is the 90% band calibrated? (test)</h3>
+            <h3 className="chart-panel-title">90% band coverage on test: expected vs actual</h3>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={calibration} margin={{ left: 0, right: 12 }}>
                 <CartesianGrid vertical={false} stroke={c.grid} />
@@ -145,7 +149,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </Card>
 
       <Card title="Trading agents on test contracts"
-            subtitle="Trained on 2023-24, traded 2025-26 at market prices, 10 contracts per trade.">
+            subtitle="Q-learning vs rules trading any model edge > 5 points; trained 2023-24, tested 2025-26, 10 contracts per trade.">
         <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Cumulative P&amp;L ($)</h3>
@@ -198,9 +202,9 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
           </div>
         </Card>
 
-        <Card title="Random forest feature importance" subtitle="Mean impurity decrease; log_moneyness (current vol vs normal) dominates.">
+        <Card title="Random forest feature importance" subtitle="Share of tree-split gain per input; log_moneyness (log of current vol ÷ normal) leads.">
           <div className="chart-panel">
-            <h3 className="chart-panel-title">Impurity importance, top 10</h3>
+            <h3 className="chart-panel-title">Importance, top 10 inputs</h3>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={d.importance} layout="vertical" margin={{ left: 8, right: 16 }}>
                 <CartesianGrid horizontal={false} stroke={c.grid} />

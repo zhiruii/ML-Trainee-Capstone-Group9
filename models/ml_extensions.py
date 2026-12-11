@@ -39,6 +39,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, export_text
 from sklearn.ensemble import RandomForestClassifier
+from scipy.stats import norm
 
 from models.xgb import HAR_FEATURES, STI_FEATURES, STOCK_FEATURES, US_FEATURES
 from models.xgb_report import diebold_mariano, format_p, markdown_table
@@ -331,7 +332,6 @@ def mc_example(panel: pd.DataFrame, test: pd.DataFrame, garch_models: dict, tick
 # ---------------------------------------------------------------- contracts and market price
 def lognormal_prob(forecast, strike, sigma):
     """The engine's agent rule: log(target) ~ N(log(forecast) - sigma^2/2, sigma^2)."""
-    from scipy.stats import norm
     return norm.cdf((np.log(forecast) - 0.5 * sigma ** 2 - np.log(strike)) / sigma)
 
 
@@ -456,6 +456,17 @@ def pnl_summary(name, actions, c: pd.DataFrame) -> list:
     s = agent_stats(actions, c)
     return [name, s["trades"], f"{s['pnl']:+.1f}", f"{s['per_trade']:+.3f}",
             "—" if s["hit_rate"] is None else f"{s['hit_rate']:.1%}", "—" if s["t"] is None else f"{s['t']:+.2f}"]
+
+
+def round_floats(value, digits=6):
+    """Trim float noise from the dashboard JSON (6 decimals: two beyond the 4 shown, so display rounding is unaffected)."""
+    if isinstance(value, float):
+        return round(value, digits)
+    if isinstance(value, dict):
+        return {k: round_floats(v, digits) for k, v in value.items()}
+    if isinstance(value, list):
+        return [round_floats(v, digits) for v in value]
+    return value
 
 
 # ---------------------------------------------------------------- report
@@ -624,7 +635,7 @@ def main(snapshot: Path, contracts_csv: Path) -> None:
     dash["monte_carlo"]["example"] = mc_example(panel, test, joblib.load(model_dir / "garch.joblib"))
     web_json = PROJECT_DIR / "web" / "public" / "ml_results.json"
     web_json.parent.mkdir(parents=True, exist_ok=True)
-    web_json.write_text(json.dumps(dash, indent=1, default=float), encoding="utf-8")
+    web_json.write_text(json.dumps(round_floats(dash), separators=(",", ":"), default=float), encoding="utf-8")
     print(f"Dashboard data: {web_json}")
 
     report = PROJECT_DIR / "data" / "reports" / "ml_extensions.md"

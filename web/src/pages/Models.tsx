@@ -26,12 +26,12 @@ export default function Models({ research }: { research: { data?: Research; erro
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <StatCard label="Lowest QLIKE" value={fmt(bestQ.qlike, 3)} accent="brown" icon={<Award className="w-4 h-4" />}
-                  sub={`${label(bestQ.model)} · the proposal's main metric`} />
+                  sub={`${label(bestQ.model)} · primary metric`} />
         <StatCard label="Lowest RMSE" value={`${fmt(bestR.rmse, 2)} pts`} accent="blue" icon={<Target className="w-4 h-4" />}
                   sub={label(bestR.model)} />
-        <StatCard label="XGBoost vs GARCH" value={garch && xgb ? `${(((xgb.qlike - garch.qlike) / garch.qlike) * 100).toFixed(1)}%` : "—"}
+        <StatCard label="Main XGBoost vs GARCH" value={garch && xgb ? `${(((xgb.qlike - garch.qlike) / garch.qlike) * 100).toFixed(1)}%` : "—"}
                   accent="amber" icon={<TrendingDown className="w-4 h-4" />}
-                  sub="QLIKE change; not statistically significant (DM test)" />
+                  sub="QLIKE difference (+ = worse); not significant (DM test)" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
@@ -77,7 +77,7 @@ export default function Models({ research }: { research: { data?: Research; erro
         </Card>
       </div>
 
-      <Card title="Live track record" subtitle="Logged before outcomes are known; scored once the 21-session window closes."
+      <Card title="Live track record" subtitle="Forecasts logged before outcomes are known, scored once their 21-day window closes."
             badge={<span className="pill pill-amber"><span className="dot dot-amber animate-pulse-soft" />Live</span>}>
         <div className="table-wrap"><table className="data-table">
           <thead><tr><th>Model</th><th>Scored forecasts</th><th>Live QLIKE</th><th>Last scored</th></tr></thead>

@@ -48,7 +48,7 @@ export default function Backtest({ research }: { research: { data?: Research; er
                   sub={lowestDd ? label(lowestDd.strategy) : ""} />
       </div>
 
-      <Card title="Account value, $29,000 start" subtitle="Full position when forecast ≤ normal vol, else scaled down; rebalanced every 21 sessions at 0.1% cost."
+      <Card title="Account value, $29,000 start" subtitle="Full position when forecast ≤ normal vol, else scaled to normal ÷ forecast; rebalanced every 21 days, 0.1% cost."
             actions={
               <div className="flex flex-wrap gap-1.5">
                 {HIGHLIGHT.map((s) => (

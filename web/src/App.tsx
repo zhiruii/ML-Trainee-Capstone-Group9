@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BarChart3, BrainCircuit, CandlestickChart, Github, LineChart, Radar } from "lucide-react";
 import { Tabs, TabItem } from "./components/Tabs";
 import { ThemeToggle } from "./components/ThemeToggle";
-import Forecasts from "./pages/Forecasts";
-import Models from "./pages/Models";
-import Backtest from "./pages/Backtest";
-import Market from "./pages/Market";
-import MLLab from "./pages/MLLab";
+import { Skeleton } from "./components/Skeleton";
+// Each tab is its own chunk, fetched the first time the tab opens.
+const Forecasts = lazy(() => import("./pages/Forecasts"));
+const Models = lazy(() => import("./pages/Models"));
+const Backtest = lazy(() => import("./pages/Backtest"));
+const Market = lazy(() => import("./pages/Market"));
+const MLLab = lazy(() => import("./pages/MLLab"));
 import { api, sgTime, shortDate } from "./api";
 import { useAsync } from "./hooks";
 
@@ -31,7 +33,10 @@ export default function App() {
   }, []);
   const latest = useAsync(() => api.latest(), []);
   const research = useAsync(() => api.research(), []);
-  const ml = useAsync(() => api.ml(), []);
+  // Static file: fetch only once the ML lab tab has been opened.
+  const [mlOpened, setMlOpened] = useState(tab === "ml");
+  useEffect(() => { if (tab === "ml") setMlOpened(true); }, [tab]);
+  const ml = useAsync(() => (mlOpened ? api.ml() : new Promise<never>(() => {})), [mlOpened]);
   const updated = latest.data?.last_updated ? new Date(latest.data.last_updated) : null;
   const fresh = updated ? Date.now() - updated.getTime() < 4 * 86_400_000 : false;
 
@@ -65,17 +70,19 @@ export default function App() {
           <div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">STI Volatility Outlook</h1>
             <p className="text-sm text-[var(--ink-secondary)] font-medium mt-1 max-w-2xl">
-              21-day volatility forecasts for every STI stock, in VIX units. Updated after each SGX close.
+              21-day volatility forecasts for 29 STI stocks, annualised %. Updated after each SGX close.
             </p>
           </div>
           <Tabs tabs={TABS} active={tab} onChange={setTab} />
         </div>
 
+        <Suspense fallback={<Skeleton className="h-96" />}>
         {tab === "forecasts" && <Forecasts latest={latest} />}
         {tab === "models" && <Models research={research} />}
         {tab === "backtest" && <Backtest research={research} />}
         {tab === "market" && <Market research={research} />}
         {tab === "ml" && <MLLab ml={ml} />}
+        </Suspense>
 
         <footer className="pt-6 pb-10 text-xs text-[var(--ink-muted)] font-medium border-t border-[var(--border)]">
           <span className="font-bold text-[var(--ink-secondary)]">Note:</span> Statistical forecasts from public daily data, not
