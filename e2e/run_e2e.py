@@ -17,6 +17,7 @@ Each check prints PASS or FAIL; the exit code is the number of failures.
 import argparse
 import csv
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -26,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-SITE = "https://sti-volatility.vercel.app"
+SITE = os.environ.get("E2E_SITE", "https://sti-volatility.vercel.app")  # e.g. http://localhost:5173 to test a local build
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 EXPECTED_STOCKS = 29
 failures: list[str] = []
@@ -132,6 +133,7 @@ def stage_ui() -> None:
         "models": ["QLIKE on unseen test data", "GARCH(1,1)", "Live track record"],
         "backtest": ["Account value", "Buy and hold", "Strategy comparison"],
         "market": ["How the market works", "Agent leaderboard", "XGBoost (stock), walk-forward"],
+        "ml": ["Volatility regimes (z-score)", "Contract probabilities", "Q-learning agent", "Decision tree: bias vs variance"],
     }
     for theme in ["light", "dark"]:
         for tab, words in expectations.items():

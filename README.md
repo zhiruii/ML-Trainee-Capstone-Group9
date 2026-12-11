@@ -447,6 +447,10 @@ significant difference) with the lowest RMSE of any model (8.97), and beats pool
   edge and the volatility regime. It is profitable on test (+$189, t = 1.5) but does not beat a simple
   rule that trades the logistic regression's edge (+$427, t = 2.6). Only 22 listing dates: treat P&L as indicative.
 
+The run also writes `web/public/ml_results.json`, which the dashboard's **ML lab** tab reads directly (a static
+research snapshot, so no Supabase table is needed). Rerun the module and redeploy the web app to refresh it.
+Test a local build's UI with `E2E_SITE=http://localhost:5173 .venv/bin/python e2e/run_e2e.py --only ui`.
+
 ## Training-window study
 
 ```bash

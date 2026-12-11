@@ -26,6 +26,7 @@ Writes data/reports/ml_extensions.md and data/predictions/<snapshot>/{test/ridge
 """
 
 import argparse
+import json
 from pathlib import Path
 
 import joblib
@@ -197,16 +198,20 @@ def ridge_section(rows: pd.DataFrame, test_dir: Path) -> tuple[list, pd.DataFram
     lines += markdown_table(["Ridge alpha", "Mean CV QLIKE"], [[f"{a:g}", f"{q:.4f}"] for a, q in cv])
     lines += [f"Chosen alpha = {alpha:g}. Standardised coefficients (log-volatility per one standard deviation):", ""]
     lines += markdown_table(["Feature", "Coefficient"], [[f, f"{c:+.3f}"] for f, c in coefs.items()])
-    result = []
+    result, ridge_rows = [], []
     for name in ["ridge_loghar", "garch", "har", "xgboost_stock", "walkforward_xgboost_best"]:
         q = qlike(compare["target"], compare[name]).mean()
         rmse = np.sqrt(((compare["target"] - compare[name]) ** 2).mean())
         dm = diebold_mariano(compare, "ridge_loghar", name) if name != "ridge_loghar" else (0, np.nan, np.nan)
+        ridge_rows.append({"model": name, "qlike": float(q), "rmse": float(rmse),
+                           "dm": None if np.isnan(dm[1]) else float(dm[1]), "p": None if np.isnan(dm[2]) else float(dm[2])})
         result.append([name, f"{q:.4f}", f"{rmse:.3f}",
                        "—" if np.isnan(dm[1]) else f"{dm[1]:+.2f}", "—" if np.isnan(dm[2]) else format_p(dm[2])])
     lines += [f"Test rows shared with the reference models: {len(compare)}. DM < 0 means ridge has the lower QLIKE.", ""]
     lines += markdown_table(["Model", "QLIKE", "RMSE", "DM (ridge vs model)", "p"], result)
-    return lines, table
+    dash = {"alpha": alpha, "cv": [{"alpha": a, "qlike": q} for a, q in cv], "rows": len(compare),
+            "models": ridge_rows, "coefficients": [{"feature": f, "coef": float(c)} for f, c in coefs.items()]}
+    return lines, dash
 
 
 # ---------------------------------------------------------------- 3. contract classifiers
@@ -418,14 +423,21 @@ def threshold_actions(p, price, edge=0.05) -> np.ndarray:
     return np.where(p - price > edge, 1, np.where(price - p > edge, -1, 0))
 
 
-def pnl_summary(name, actions, c: pd.DataFrame) -> list:
+def agent_stats(actions, c: pd.DataFrame) -> dict:
     r = reward(actions, c["outcome"].to_numpy(), c["price"].to_numpy())
     daily = pd.Series(r).groupby(c["date"].to_numpy()).sum()
     t = daily.mean() / (daily.std() / np.sqrt(len(daily))) if daily.std() > 0 else np.nan
     trades = int((actions != 0).sum())
     hits = (np.sign(actions) * (c["outcome"].to_numpy() - c["price"].to_numpy()) > 0)[actions != 0]
-    return [name, trades, f"{r.sum():+.1f}", f"{r.sum() / max(trades, 1):+.3f}",
-            f"{hits.mean():.1%}" if trades else "—", "—" if np.isnan(t) else f"{t:+.2f}"]
+    return {"trades": trades, "pnl": float(r.sum()), "per_trade": float(r.sum() / max(trades, 1)),
+            "hit_rate": float(hits.mean()) if trades else None, "t": None if np.isnan(t) else float(t),
+            "cumulative": daily.cumsum()}
+
+
+def pnl_summary(name, actions, c: pd.DataFrame) -> list:
+    s = agent_stats(actions, c)
+    return [name, s["trades"], f"{s['pnl']:+.1f}", f"{s['per_trade']:+.3f}",
+            "—" if s["hit_rate"] is None else f"{s['hit_rate']:.1%}", "—" if s["t"] is None else f"{s['t']:+.2f}"]
 
 
 # ---------------------------------------------------------------- report
@@ -470,7 +482,7 @@ def main(snapshot: Path, contracts_csv: Path) -> None:
                             [[str(i), int(r.rows), f"{r.above_k:.1%}", f"{r.target:.1f}"] for i, r in by_bucket.iterrows()])
 
     # 2. ridge
-    ridge_lines, _ = ridge_section(rows, pred_dir / "test")
+    ridge_lines, ridge_dash = ridge_section(rows, pred_dir / "test")
     lines += ridge_lines
 
     # 3-4. contracts, classifiers, Monte Carlo
@@ -563,6 +575,38 @@ def main(snapshot: Path, contracts_csv: Path) -> None:
               "prices are close but not identical.",
               "- GARCH parameters are fixed at the 2022 fit; the Monte Carlo inherits any parameter drift.",
               "- Impurity importance favours continuous features with many split points; treat it as a ranking hint.", ""]
+
+    stats = {n: agent_stats(a, test) for n, a in agents}
+    curve = pd.DataFrame({n: s["cumulative"] for n, s in stats.items()})
+    dash = {
+        "snapshot": snapshot.name,
+        "outliers": {"median_over_3": float(outliers["over_3"].median()), "normal_over_3": 0.0027,
+                     "median_kurtosis": float(outliers["kurtosis"].median())},
+        "regimes": [{"bucket": str(i), "rows": int(r.rows), "p_above": float(r.above_k), "median_target": float(r.target)}
+                    for i, r in by_bucket.iterrows()],
+        "ridge": ridge_dash,
+        "classifiers_cv": {key: {"label": label, "param": param, "best": best,
+                                 "scores": [{"value": v, "log_loss": s} for v, s in scores]}
+                           for key, (label, param, scores, best) in cv_tables.items()},
+        "importance": [{"feature": f, "importance": float(v)} for f, v in importance.items()],
+        "monte_carlo": {"paths": N_PATHS, "coverage": float(inside),
+                        "below": float((test["target"] < test["mc_q05"]).mean()),
+                        "above": float((test["target"] > test["mc_q95"]).mean())},
+        "probabilities": {"contracts": len(test), "dates": int(test["date"].nunique()), "base_rate": float(y.mean()),
+                          "best_engine": {"model": best_engine["model"], "brier": float(best_engine["brier"])},
+                          "rows": [{"name": n, "brier": float(brier_score_loss(y, test[c])),
+                                    "log_loss": float(log_loss(y, test[c], labels=[0, 1]))} for n, c in scored]},
+        "agents": [{"name": n, **{k: v for k, v in s.items() if k != "cumulative"}} for n, s in stats.items()],
+        "pnl_curve": [{"date": d.strftime("%Y-%m-%d"), **{n: round(float(v), 2) for n, v in r.items()}}
+                      for d, r in curve.iterrows()],
+        "policy": [{"edge": edge_names[r.edge], "forest": ["< -5", "-5..5", "> 5"][r.forest],
+                    "regime": ["< -1", "-1..1", "> 1"][r.regime], "action": "buy" if r.action > 0 else "sell",
+                    "contracts": int(r.visits)} for r in active.itertuples()],
+    }
+    web_json = PROJECT_DIR / "web" / "public" / "ml_results.json"
+    web_json.parent.mkdir(parents=True, exist_ok=True)
+    web_json.write_text(json.dumps(dash, indent=1, default=float), encoding="utf-8")
+    print(f"Dashboard data: {web_json}")
 
     report = PROJECT_DIR / "data" / "reports" / "ml_extensions.md"
     report.write_text("\n".join(lines), encoding="utf-8")

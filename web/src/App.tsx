@@ -1,20 +1,22 @@
 import { useEffect, useState } from "react";
-import { BarChart3, CandlestickChart, Github, LineChart, Radar } from "lucide-react";
+import { BarChart3, BrainCircuit, CandlestickChart, Github, LineChart, Radar } from "lucide-react";
 import { Tabs, TabItem } from "./components/Tabs";
 import { ThemeToggle } from "./components/ThemeToggle";
 import Forecasts from "./pages/Forecasts";
 import Models from "./pages/Models";
 import Backtest from "./pages/Backtest";
 import Market from "./pages/Market";
+import MLLab from "./pages/MLLab";
 import { api, sgTime, shortDate } from "./api";
 import { useAsync } from "./hooks";
 
-type Tab = "forecasts" | "models" | "backtest" | "market";
+type Tab = "forecasts" | "models" | "backtest" | "market" | "ml";
 const TABS: TabItem<Tab>[] = [
   { id: "forecasts", label: "Forecasts", icon: <Radar /> },
   { id: "models", label: "Model accuracy", icon: <BarChart3 /> },
   { id: "backtest", label: "Backtest", icon: <LineChart /> },
   { id: "market", label: "Prediction market", icon: <CandlestickChart /> },
+  { id: "ml", label: "ML lab", icon: <BrainCircuit /> },
 ];
 
 export default function App() {
@@ -29,6 +31,7 @@ export default function App() {
   }, []);
   const latest = useAsync(() => api.latest(), []);
   const research = useAsync(() => api.research(), []);
+  const ml = useAsync(() => api.ml(), []);
   const updated = latest.data?.last_updated ? new Date(latest.data.last_updated) : null;
   const fresh = updated ? Date.now() - updated.getTime() < 4 * 86_400_000 : false;
 
@@ -72,6 +75,7 @@ export default function App() {
         {tab === "models" && <Models research={research} />}
         {tab === "backtest" && <Backtest research={research} />}
         {tab === "market" && <Market research={research} />}
+        {tab === "ml" && <MLLab ml={ml} />}
 
         <footer className="pt-6 pb-10 text-xs text-[var(--ink-muted)] font-medium border-t border-[var(--border)]">
           <span className="font-bold text-[var(--ink-secondary)]">Note:</span> Statistical forecasts from public daily data, not
