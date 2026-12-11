@@ -48,7 +48,7 @@ export default function Backtest({ research }: { research: { data?: Research; er
                   sub={lowestDd ? label(lowestDd.strategy) : ""} />
       </div>
 
-      <Card title="Account value, $29,000 start" subtitle="Proposal rule: full position when forecast ≤ the stock's normal volatility, otherwise scaled down. Rebalanced every 21 sessions, 0.1% cost. Simulated in the C++ engine."
+      <Card title="Account value, $29,000 start" subtitle="Full position when forecast ≤ normal vol, else scaled to normal ÷ forecast; rebalanced every 21 days, 0.1% cost."
             actions={
               <div className="flex flex-wrap gap-1.5">
                 {HIGHLIGHT.map((s) => (
@@ -75,7 +75,7 @@ export default function Backtest({ research }: { research: { data?: Research; er
         )}
       </Card>
 
-      <Card title="Strategy comparison" subtitle="Sorted by Sharpe ratio (risk-free rate taken as zero).">
+      <Card title="Strategy comparison" subtitle="Ranked by Sharpe ratio (zero risk-free rate).">
         <div className="table-wrap">
           <table className="data-table">
             <thead><tr><th>Strategy</th><th>Total return</th><th>Annual vol</th><th>Sharpe</th><th>Max drawdown</th><th>Turnover</th><th>Costs</th></tr></thead>

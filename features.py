@@ -50,7 +50,7 @@ def build_features(cleaned: pd.DataFrame) -> pd.DataFrame:
             (252 / 21) * downside_squared_returns.rolling(21).sum()
         )
 
-        # 6. Volume ratio, compares today's volume to the average of the last 21 days, including today. A ratio of 2 means today's volume is double the recent average.
+        # 6. Multi-day log returns and the drawdown from the highest close of the last 252 sessions.
         for window in [5, 21]:
             ticker_prices[f"ret_{window}"] = np.log(
                 usable_close / usable_close.shift(window)
@@ -59,7 +59,7 @@ def build_features(cleaned: pd.DataFrame) -> pd.DataFrame:
             usable_close / usable_close.rolling(252).max() - 1
         )
 
-        # 7. Include today's volume in the monthly average; avoid dividing by zero.
+        # 7. Volume ratio: today's volume / the 21-day average including today (2 = double). Avoid dividing by zero.
         usable_volume = ticker_prices["volume"].where(ticker_prices["valid_volume"])
         mean_volume = usable_volume.rolling(21).mean()
         ticker_prices["vol_ratio_21"] = usable_volume / mean_volume.where(mean_volume > 0)

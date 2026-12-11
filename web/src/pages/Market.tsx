@@ -14,7 +14,6 @@ export default function Market({ research }: { research: { data?: Research; erro
   if (research.loading || !research.data) return <Skeleton className="h-96" />;
   const agents = [...research.data.market].sort((a, b) => b.pnl - a.pnl).map((a) => ({ ...a, name: label(a.model) }));
   const winner = agents[0];
-  const loser = agents[agents.length - 1];
   const bestBrier = [...agents].sort((a, b) => a.brier - b.brier)[0];
   const volume = agents.reduce((s, a) => s + a.volume, 0) / 2;
 
@@ -26,11 +25,11 @@ export default function Market({ research }: { research: { data?: Research; erro
         <StatCard label="Best calibrated" value={fmt(bestBrier.brier, 4)} accent="blue" icon={<Scale className="w-4 h-4" />}
                   sub={`Brier score · ${bestBrier.name}`} />
         <StatCard label="Contracts traded" value={volume.toLocaleString()} accent="brown" icon={<Coins className="w-4 h-4" />}
-                  sub={`Biggest loser: ${loser.name} (−$${Math.abs(loser.pnl).toFixed(0)})`} />
+                  sub="Total contracts exchanged by all agents" />
       </div>
 
       <Card title="How the market works"
-            subtitle="Every 21 sessions each stock lists a binary contract: “Will realised 21-day volatility exceed this stock's normal level?” It pays $1 if yes. Each model is a trading agent that prices the contract from its own forecast and quotes in a C++ price-time priority order book. P&L is zero-sum, so profit means a model's forecasts carried information the others lacked.">
+            subtitle="Every 21 days each stock lists a $1 contract paying if 21-day vol > normal; models trade it in a zero-sum C++ order book.">
         <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Agent P&amp;L ($)</h3>

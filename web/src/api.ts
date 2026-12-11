@@ -19,6 +19,22 @@ export interface Agent { model: string; pnl: number; brier: number; log_loss: nu
 export interface Live { model: string; scored: number; qlike: number | null; last_scored_date: string | null }
 export interface Research { metrics: Metric[]; backtests: Backtest[]; market: Agent[]; live: Live[] }
 export interface BacktestValue { strategy: string; date: string; value: number }
+export interface MLAgent { name: string; trades: number; pnl: number; per_trade: number; hit_rate: number | null; t: number | null }
+export interface MLResults {
+  snapshot: string;
+  outliers: { median_over_3: number; normal_over_3: number; median_kurtosis: number };
+  regimes: { bucket: string; rows: number; p_above: number; median_target: number }[];
+  ridge: { alpha: number; rows: number; models: { model: string; qlike: number; rmse: number; dm: number | null; p: number | null }[] };
+  classifiers_cv: Record<string, { label: string; param: string; best: number; scores: { value: number; log_loss: number }[] }>;
+  importance: { feature: string; importance: number }[];
+  monte_carlo: { paths: number; coverage: number; below: number; above: number;
+    example: { ticker: string; date: string; strike: number; realised: number; p_above: number; q05: number; q95: number;
+      mean: number; histogram: { rv: number; share: number }[] } };
+  probabilities: { contracts: number; dates: number; base_rate: number; best_engine: { model: string; brier: number };
+    rows: { name: string; brier: number; log_loss: number }[] };
+  agents: MLAgent[];
+  pnl_curve: ({ date: string } & Record<string, number | string>)[];
+}
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path);
@@ -31,6 +47,8 @@ export const api = {
   history: (ticker: string, days = 250) => get<HistoryPoint[]>(`/api/history/${ticker}?days=${days}`),
   research: () => get<Research>("/api/research"),
   backtestValues: () => get<BacktestValue[]>("/api/backtest-values"),
+  // Static research snapshot written by models/ml_extensions.py into web/public/.
+  ml: () => get<MLResults>("/ml_results.json"),
 };
 
 export const STOCK_NAMES: Record<string, string> = {

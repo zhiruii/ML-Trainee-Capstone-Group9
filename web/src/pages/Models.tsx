@@ -26,16 +26,16 @@ export default function Models({ research }: { research: { data?: Research; erro
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <StatCard label="Lowest QLIKE" value={fmt(bestQ.qlike, 3)} accent="brown" icon={<Award className="w-4 h-4" />}
-                  sub={`${label(bestQ.model)} · the proposal's main metric`} />
+                  sub={`${label(bestQ.model)} · primary metric`} />
         <StatCard label="Lowest RMSE" value={`${fmt(bestR.rmse, 2)} pts`} accent="blue" icon={<Target className="w-4 h-4" />}
                   sub={label(bestR.model)} />
-        <StatCard label="XGBoost vs GARCH" value={garch && xgb ? `${(((xgb.qlike - garch.qlike) / garch.qlike) * 100).toFixed(1)}%` : "—"}
+        <StatCard label="Main XGBoost vs GARCH" value={garch && xgb ? `${(((xgb.qlike - garch.qlike) / garch.qlike) * 100).toFixed(1)}%` : "—"}
                   accent="amber" icon={<TrendingDown className="w-4 h-4" />}
-                  sub="QLIKE change; not statistically significant (DM test)" />
+                  sub="QLIKE difference (+ = worse); not significant (DM test)" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
-        <Card className="flex flex-col" title="QLIKE on unseen test data" subtitle="2 Jan 2025 – 21 Oct 2026 · 13,166 stock-days · lower is better">
+        <Card className="flex flex-col" title="QLIKE on unseen test data" subtitle="Test period Jan 2025 – Oct 2026, 13,166 stock-days; lower is better.">
           <div className="flex-1 min-h-[520px] relative"><div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} layout="vertical" margin={{ left: 12, right: 24 }}>
@@ -56,7 +56,7 @@ export default function Models({ research }: { research: { data?: Research; erro
           </div>
         </Card>
 
-        <Card title="Accuracy table" subtitle="RMSE is in annualised volatility points.">
+        <Card title="Accuracy table" subtitle="QLIKE and RMSE (annualised vol points) on the test set.">
           <div className="table-wrap"><table className="data-table min-w-[480px]">
             <thead><tr><th>Model</th><th>QLIKE</th><th>RMSE</th><th>Stock-days</th></tr></thead>
             <tbody>
@@ -77,7 +77,7 @@ export default function Models({ research }: { research: { data?: Research; erro
         </Card>
       </div>
 
-      <Card title="Live track record" subtitle="Forecasts logged daily before outcomes are known, scored once their 21-session window passes."
+      <Card title="Live track record" subtitle="Forecasts logged before outcomes are known, scored once their 21-day window closes."
             badge={<span className="pill pill-amber"><span className="dot dot-amber animate-pulse-soft" />Live</span>}>
         <div className="table-wrap"><table className="data-table">
           <thead><tr><th>Model</th><th>Scored forecasts</th><th>Live QLIKE</th><th>Last scored</th></tr></thead>
