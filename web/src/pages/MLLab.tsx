@@ -51,7 +51,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </div>
 
       <Card title="Volatility regimes by z-score"
-            subtitle={`rv21_z = how unusual a stock's 21-day volatility is against its own last year, in standard deviations. Training rows 2008-2022. Returns are fat-tailed: ${pct(d.outliers.median_over_3, 2)} of days sit beyond 3 standard deviations, against ${pct(d.outliers.normal_over_3, 2)} for a normal distribution.`}>
+            subtitle={`How unusual a stock's volatility is against its own past year (its z-score) predicts next month: the higher the z-score, the likelier volatility stays above normal.`}>
         <div className="chart-panel">
           <h3 className="chart-panel-title">Chance next month's volatility exceeds normal, by rv21_z</h3>
           <ResponsiveContainer width="100%" height={300}>
@@ -71,7 +71,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
 
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
         <Card title="Contract probability accuracy"
-              subtitle={`Each model's P(21-day volatility > normal) on the engine's ${d.probabilities.contracts} test contracts (${d.probabilities.dates} listing dates, ${pct(d.probabilities.base_rate)} settled yes). Lower is better. Best engine agent: Brier ${fmt(d.probabilities.best_engine.brier, 4)}.`}>
+              subtitle={`How well each model priced "will volatility end above normal?" on ${d.probabilities.contracts} test contracts. Lower is better; ${best.name.toLowerCase()} beats the market price.`}>
           <div className="table-wrap"><table className="data-table min-w-[420px]">
             <thead><tr><th>Probability</th><th>Brier</th><th>Log loss</th></tr></thead>
             <tbody>
@@ -87,7 +87,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
         </Card>
 
         <Card title="Ridge regression vs existing models"
-              subtitle={`Ridge regression on log volatility (HAR cascade + z-scores), penalty α = ${d.ridge.alpha.toLocaleString()} chosen by purged time-series cross-validation. ${d.ridge.rows.toLocaleString()} shared test stock-days. DM < 0 means ridge has the lower QLIKE.`}>
+              subtitle={`A penalised regression on log volatility and z-scores, tested on ${d.ridge.rows.toLocaleString()} stock-days in 2025-26. Lower QLIKE and RMSE are better; p < 0.05 marks a real difference.`}>
           <div className="table-wrap"><table className="data-table min-w-[480px]">
             <thead><tr><th>Model</th><th>QLIKE</th><th>RMSE</th><th>DM</th><th>p</th></tr></thead>
             <tbody>
@@ -106,7 +106,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </div>
 
       <Card title="Monte Carlo simulation"
-            subtitle={`${d.monte_carlo.paths.toLocaleString()} simulated 21-day paths per contract from each stock's GARCH(1,1), drawing on its own past shocks. The share of paths above the normal level is the contract probability; the shaded band holds the middle 90%.`}>
+            subtitle={`Simulates ${d.monte_carlo.paths.toLocaleString()} possible next months for each contract. The share ending above normal is the probability; the shaded band holds the middle 90%.`}>
         <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[2fr_1fr]">
           <div className="chart-panel">
             <h3 className="chart-panel-title">
@@ -145,7 +145,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </Card>
 
       <Card title="Trading agents on test contracts"
-            subtitle="Trained on 2023-24 contracts, then run on 2025-26 at the engine's market prices. The Q-learning agent picks buy, sell or skip from the Monte Carlo edge, the random forest's edge and the volatility regime; threshold agents trade when a model differs from the price by more than 5 points. Each trade is 10 contracts paying $1, minus a 2-cent half spread.">
+            subtitle="Agents learned on 2023-24 and traded 2025-26 at market prices, 10 contracts per trade. The Q-learning agent learns when to trust the Monte Carlo and random forest views.">
         <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Cumulative P&amp;L ($)</h3>
@@ -198,7 +198,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
           </div>
         </Card>
 
-        <Card title="Random forest feature importance" subtitle="log_moneyness, today's volatility against the normal level, matters most.">
+        <Card title="Random forest feature importance" subtitle="Which inputs the forest relies on most: today's volatility against its normal level leads.">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Impurity importance, top 10</h3>
             <ResponsiveContainer width="100%" height={300}>
