@@ -153,8 +153,8 @@ must respect missing trading days and the relevant validity flags.
 ## What to add later
 
 1. Review data gaps and the limitations above.
-2. Consider walk-forward evaluation with scheduled retraining.
-3. Add Supabase and serving later.
+2. Re-estimate GARCH parameters in walk-forward fashion so the Monte Carlo intervals stay calibrated.
+3. Add the logistic-regression contract probabilities as an agent in the C++ prediction market.
 
 ## Run locally (PowerShell)
 
@@ -420,6 +420,32 @@ test QLIKE worse (0.368 vs 0.340), even though BTC 21-day volatility correlates 
 volatility, because that signal is already captured by VIX and STI. Walk-forward refitting is the
 best XGBoost variant: stock-only XGBoost refitted every January reaches QLIKE 0.331 (GARCH 0.329, no
 significant difference) with the lowest RMSE of any model (8.97), and beats pooled HAR (DM p = 0.001).
+
+## ML extensions: z-scores, tree classifiers, Monte Carlo and an RL trader
+
+```bash
+.venv/bin/python -m models.ml_extensions data/processed/2026-12-05   # needs models.analysis and the engine run first
+```
+
+`models/ml_extensions.py` applies the ML-training concepts to the prediction-market question
+(*will 21-day volatility exceed the stock's normal level K?*). [Full report](data/reports/ml_extensions.md).
+
+- **Z-scores** (backward-looking only): `rv21_z` (volatility vs the stock's last year), `rv_shock_z`,
+  `ret21_z`, `xs_rv21_z` (vs other stocks that day) and `vix_z`. Return z-scores show fat tails: the median
+  stock has 1.6% of days beyond |z| > 3 against 0.27% for a normal distribution. When `rv21_z` > 2, the next
+  month exceeds K 76% of the time against 33% when `rv21_z` < -2.
+- **Ridge log-HAR** with z-score terms, penalty chosen by purged expanding-window time-series CV:
+  test QLIKE 0.330 (GARCH 0.328, not significantly different) with the lowest RMSE of any model (8.73);
+  significantly better than pooled HAR (DM p = 0.004).
+- **Logistic regression, decision tree and random forest** predict P(RV > K) directly. On the engine's
+  638 test contracts, logistic regression has the best Brier score (0.211), beating the market consensus
+  (0.220) and the best engine agent (0.214). The single tree is worst (0.232).
+- **Monte Carlo**: GARCH(1,1) filtered historical simulation (5,000 paths per contract, resampled
+  standardised residuals), alone and recentred on the XGBoost forecast. Its 90% interval covers 84% of
+  test outcomes: fixed 2022 parameters understate uncertainty.
+- **Q-learning agent** trained on 2023-24 contracts trades on the Monte Carlo edge, the random forest's
+  edge and the volatility regime. It is profitable on test (+$189, t = 1.5) but does not beat a simple
+  rule that trades the logistic regression's edge (+$427, t = 2.6). Only 22 listing dates: treat P&L as indicative.
 
 ## Training-window study
 
