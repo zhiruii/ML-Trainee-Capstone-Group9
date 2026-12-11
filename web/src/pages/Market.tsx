@@ -30,7 +30,7 @@ export default function Market({ research }: { research: { data?: Research; erro
       </div>
 
       <Card title="How the market works"
-            subtitle="Every 21 sessions each stock lists a binary contract: “Will realised 21-day volatility exceed this stock's normal level?” It pays $1 if yes. Each model is a trading agent that prices the contract from its own forecast and quotes in a C++ price-time priority order book. P&L is zero-sum, so profit means a model's forecasts carried information the others lacked.">
+            subtitle="A $1 binary contract per stock every 21 sessions (pays if 21-day vol > normal); models trade it in a zero-sum C++ order book.">
         <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Agent P&amp;L ($)</h3>

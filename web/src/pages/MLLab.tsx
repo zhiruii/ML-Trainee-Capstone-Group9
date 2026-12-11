@@ -51,7 +51,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </div>
 
       <Card title="Volatility regimes by z-score"
-            subtitle={`How unusual a stock's volatility is against its own past year (its z-score) predicts next month: the higher the z-score, the likelier volatility stays above normal.`}>
+            subtitle="P(next 21-day vol > normal) by rv21_z: the higher the z-score, the likelier volatility stays elevated.">
         <div className="chart-panel">
           <h3 className="chart-panel-title">Chance next month's volatility exceeds normal, by rv21_z</h3>
           <ResponsiveContainer width="100%" height={300}>
@@ -71,7 +71,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
 
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
         <Card title="Contract probability accuracy"
-              subtitle={`How well each model priced "will volatility end above normal?" on ${d.probabilities.contracts} test contracts. Lower is better; ${best.name.toLowerCase()} beats the market price.`}>
+              subtitle={`Brier and log loss on ${d.probabilities.contracts} test contracts (lower is better); ${best.name.toLowerCase()} beats the market price.`}>
           <div className="table-wrap"><table className="data-table min-w-[420px]">
             <thead><tr><th>Probability</th><th>Brier</th><th>Log loss</th></tr></thead>
             <tbody>
@@ -87,7 +87,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
         </Card>
 
         <Card title="Ridge regression vs existing models"
-              subtitle={`A penalised regression on log volatility and z-scores, tested on ${d.ridge.rows.toLocaleString()} stock-days in 2025-26. Lower QLIKE and RMSE are better; p < 0.05 marks a real difference.`}>
+              subtitle={`Ridge on log vol + z-scores over ${d.ridge.rows.toLocaleString()} test stock-days; DM < 0 favours ridge, p < 0.05 is significant.`}>
           <div className="table-wrap"><table className="data-table min-w-[480px]">
             <thead><tr><th>Model</th><th>QLIKE</th><th>RMSE</th><th>DM</th><th>p</th></tr></thead>
             <tbody>
@@ -106,7 +106,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </div>
 
       <Card title="Monte Carlo simulation"
-            subtitle={`Simulates ${d.monte_carlo.paths.toLocaleString()} possible next months for each contract. The share ending above normal is the probability; the shaded band holds the middle 90%.`}>
+            subtitle={`${d.monte_carlo.paths.toLocaleString()} GARCH paths per contract; share above normal = probability, shaded band = middle 90%.`}>
         <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[2fr_1fr]">
           <div className="chart-panel">
             <h3 className="chart-panel-title">
@@ -145,7 +145,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </Card>
 
       <Card title="Trading agents on test contracts"
-            subtitle="Agents learned on 2023-24 and traded 2025-26 at market prices, 10 contracts per trade. The Q-learning agent learns when to trust the Monte Carlo and random forest views.">
+            subtitle="Trained on 2023-24, traded 2025-26 at market prices, 10 contracts per trade.">
         <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Cumulative P&amp;L ($)</h3>
@@ -182,7 +182,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
       </Card>
 
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
-        <Card title="Decision tree depth" subtitle={`Too shallow underfits, too deep overfits: depth ${tree.best} has the lowest cross-validated loss.`}>
+        <Card title="Decision tree depth" subtitle={`CV log loss by depth: shallow underfits, deep overfits; depth ${tree.best} is best.`}>
           <div className="chart-panel">
             <h3 className="chart-panel-title">Cross-validated log loss by max depth</h3>
             <ResponsiveContainer width="100%" height={300}>
@@ -198,7 +198,7 @@ export default function MLLab({ ml }: { ml: { data?: MLResults; error?: string; 
           </div>
         </Card>
 
-        <Card title="Random forest feature importance" subtitle="Which inputs the forest relies on most: today's volatility against its normal level leads.">
+        <Card title="Random forest feature importance" subtitle="Mean impurity decrease; log_moneyness (current vol vs normal) dominates.">
           <div className="chart-panel">
             <h3 className="chart-panel-title">Impurity importance, top 10</h3>
             <ResponsiveContainer width="100%" height={300}>
