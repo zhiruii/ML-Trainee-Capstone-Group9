@@ -324,12 +324,10 @@ Volatilities are annualised percentages. Returns and drawdowns are decimals.
   [`split`], [`train`, `validation`, `test`, `gap` or `no_target`],
 )
 
-#set table(inset: (x: 4pt, y: 3.2pt))
-
 = Time-series diagnostics <diagnostics>
 
 #figure(
-  report-table("/data/reports/analysis.md", after: "## 1. Time-series"),
+  report-table("/data/reports/analysis.md", after: "## 1. Time-series", widths: (auto,) + (1fr,) * 6),
   caption: [Training-period diagnostics by stock. ADF tests log 21-day RV sampled every 21 sessions. ACF is the autocorrelation of log daily volatility. ARCH is a Ljung-Box test on squared returns with 10 lags. CapitaLand Investment is omitted for lack of history.],
 )
 
@@ -337,6 +335,7 @@ Volatilities are annualised percentages. Returns and drawdowns are decimals.
 
 #figure(
   report-table("/data/reports/xgboost_test.md", after: "## Results by stock",
-    digits: 3, header: ([Stock], [XGBoost (all)], [XGBoost (stock + STI)], [XGBoost (stock)], [GARCH], [HAR])),
+    digits: 3, widths: (auto,) + (1fr,) * 5,
+    header: ([Stock], [XGBoost (all)], [XGBoost (stock + STI)], [XGBoost (stock)], [GARCH], [HAR])),
   caption: [Test QLIKE by stock for the five core models.],
 )
