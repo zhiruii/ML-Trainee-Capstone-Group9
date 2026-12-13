@@ -3,11 +3,14 @@
 import argparse
 from pathlib import Path
 
+import matplotlib
+import matplotlib.dates
+import matplotlib.ticker
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 
-from models.xgb_report import NAMES, markdown_table
+from models.xgb_report import COLOURS, DARK, NAMES, STYLE, markdown_table
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
@@ -74,8 +77,9 @@ def run_economic_test(snapshot: Path) -> Path:
     prediction_dir = PROJECT_DIR / "data" / "predictions" / snapshot.name / "test"
     report_path = PROJECT_DIR / "data" / "reports" / "economic_test.md"
     figure_dir = report_path.with_suffix("")
-    figure = Figure(figsize=(11, 5))
-    axis = figure.subplots()
+    with matplotlib.rc_context(STYLE):
+        figure = Figure(figsize=(7.2, 3.6))
+        axis = figure.subplots()
     lines = [
         "# Economic comparison of volatility forecasts", "",
         f"Snapshot: `{snapshot.name}`. Fixed annual volatility reference: {VOLATILITY_REFERENCE}%.", "",
@@ -108,12 +112,13 @@ def run_economic_test(snapshot: Path) -> Path:
     for name, label in NAMES.items():
         account_values = simulate_strategy(prices, forecasts[name])
         scores[label] = summarise_performance(account_values)
-        axis.plot(account_values.index, account_values, label=label)
+        axis.plot(account_values.index, account_values, label=label, color=COLOURS[name], linewidth=1.2)
 
     # Compare the five models with buying the stocks once and holding them.
     account_values = simulate_strategy(prices, None)
     scores["Buy and hold"] = summarise_performance(account_values)
-    axis.plot(account_values.index, account_values, label="Buy and hold")
+    axis.plot(account_values.index, account_values, label="Buy and hold", color=DARK, linewidth=1.4,
+              linestyle="--")
     scores = pd.DataFrame(scores).T
     print(scores.round(3).to_string())
     lines += [
@@ -124,13 +129,17 @@ def run_economic_test(snapshot: Path) -> Path:
     lines += markdown_table(["Strategy"] + list(scores.columns), [
         [label] + [f"{value:.3f}" for value in row] for label, row in scores.iterrows()
     ])
-    axis.set(title="Test period", ylabel="Account value ($)")
-    axis.grid(alpha=0.2)
-    axis.legend(fontsize=8)
-
-    figure.tight_layout()
-    figure_dir.mkdir(parents=True, exist_ok=True)
-    figure.savefig(figure_dir / "account_value.png", dpi=160)
+    with matplotlib.rc_context(STYLE):
+        axis.set(title="Account value under the daily rule, test period", ylabel="Account value ($)")
+        axis.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:,.0f}"))
+        axis.xaxis.set_major_locator(matplotlib.dates.MonthLocator(bymonth=(1, 4, 7, 10)))
+        axis.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b %Y"))
+        axis.set_xlim(account_values.index.min(), account_values.index.max())
+        axis.grid(axis="y")
+        axis.legend(loc="upper left", ncol=2)
+        figure.tight_layout()
+        figure_dir.mkdir(parents=True, exist_ok=True)
+        figure.savefig(figure_dir / "account_value.png", dpi=200)
     lines += ["## Account values", "", "![Account values](economic_test/account_value.png)", ""]
     report_path.write_text("\n".join(lines), encoding="utf-8")
     return report_path
