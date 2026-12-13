@@ -1,10 +1,19 @@
 name: Daily forecasts
 
 on:
+  # GitHub runs schedules on a best-effort basis: runs on the hour are often delayed by hours or dropped.
+  # The job is idempotent (it re-upserts the last 60 sessions and never rewrites a logged forecast),
+  # so several off-the-hour triggers are safe; whichever runs first logs the day's forecasts.
   schedule:
-    - cron: "0 10 * * 1-5"   # 18:00 SGT, after SGX close, Monday to Friday
+    - cron: "23 10 * * 1-5"   # 18:23 SGT Mon-Fri, after SGX close: includes today's session
+    - cron: "47 13 * * 1-5"   # 21:47 SGT Mon-Fri, backup
+    - cron: "13 0 * * 2-6"    # 08:13 SGT Tue-Sat, catch-up for the previous session before SGX opens
   workflow_dispatch:
   pull_request:          # run the tests on every PR; the forecast job is skipped
+
+concurrency:
+  group: daily-forecast-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
 
 jobs:
   forecast:

@@ -14,7 +14,7 @@ import argparse
 import json
 import tempfile
 import traceback
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
 import joblib
@@ -31,10 +31,26 @@ from features import build_features
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 MODEL_SNAPSHOT = "2026-12-10"  # trained by models.production (XGBoost since 2008, HAR since 2000)
-MODEL_VERSION = f"xgboost-{MODEL_SNAPSHOT}"
 EXCLUDED = "Y92.SI"
 LOOKBACK_SESSIONS = 60
 MAX_STALENESS_DAYS = 5
+# SGX closes at 17:00 SGT (closing routine to about 17:06). After this time today's daily bar is final.
+SESSION_FINAL_AFTER = time(17, 30)
+
+
+def model_version(model: str) -> str:
+    return f"{model}-{MODEL_SNAPSHOT}"
+
+
+def download_end(now: datetime) -> str:
+    """Exclusive end date for the download, in Singapore time.
+
+    After SESSION_FINAL_AFTER, today's session is complete, so the end is tomorrow. Earlier in the day
+    (a catch-up run the next morning, or during trading) today is excluded, so a partial bar is never used.
+    """
+    local = now.astimezone(SG_TIME)
+    today = local.date()
+    return (today + timedelta(days=1) if local.time() >= SESSION_FINAL_AFTER else today).isoformat()
 
 
 def drop_unlisted_holidays(cleaned: pd.DataFrame) -> pd.DataFrame:
@@ -52,7 +68,7 @@ def drop_unlisted_holidays(cleaned: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_forecasts(tmp: Path) -> pd.DataFrame:
-    end = datetime.now(SG_TIME).date().isoformat()
+    end = download_end(datetime.now(SG_TIME))
     raw = download_snapshot(tmp / "raw", end)
     info = json.loads((raw / "download_info.json").read_text())
     if info["status"] != "complete":
@@ -108,7 +124,7 @@ def to_records(forecasts: pd.DataFrame) -> list[dict]:
             ratio = (realised / r.prediction) ** 2
             qlike = float(ratio - np.log(ratio) - 1)
         records.append({"forecast_date": r.date.date().isoformat(), "ticker": r.ticker, "model": r.model,
-                        "model_version": MODEL_VERSION, "prediction": float(r.prediction),
+                        "model_version": model_version(r.model), "prediction": float(r.prediction),
                         "rv_21": float(r.rv_21), "vix": None if not np.isfinite(r.vix) else float(r.vix),
                         "realised": realised, "qlike": qlike, "updated_at": now})
     return records
@@ -124,7 +140,7 @@ if __name__ == "__main__":
     if not args.dry_run:
         from pipeline.supabase_client import Supabase
         db = Supabase()
-        run = db.insert("pipeline_runs", {"status": "running", "model_version": MODEL_VERSION})
+        run = db.insert("pipeline_runs", {"status": "running", "model_version": f"models-{MODEL_SNAPSHOT}"})
     try:
         with tempfile.TemporaryDirectory() as tmp:
             forecasts = build_forecasts(Path(tmp))
