@@ -6,6 +6,7 @@ from pathlib import Path
 
 import matplotlib
 import matplotlib.dates as mdates
+import matplotlib.font_manager
 import numpy as np
 import pandas as pd
 import xgboost as xgb
@@ -47,23 +48,28 @@ FEATURE_NAMES = {
     "spx_ret_1": "S&P 500 return (1-day)",
 }
 
-# Okabe-Ito colours, which colour-blind readers can tell apart. XGBoost is blue in every figure.
+# NUS blue and orange, matching the paper, with Okabe-Ito green so colour-blind readers can
+# still tell the series apart. XGBoost is blue in every figure.
 COLOURS = {
-    "xgboost": "#0072B2",
-    "xgboost_stock_sti": "#56B4E9",
-    "xgboost_stock": "#A6D2F0",
-    "har": "#E69F00",
+    "xgboost": "#003D7C",
+    "xgboost_stock_sti": "#4A7DB8",
+    "xgboost_stock": "#9DB9DC",
+    "har": "#EF7C00",
     "garch": "#009E73",
 }
 RED = "#D55E00"
-DARK = "#333333"
-GREY = "#808080"
-LIGHT_GREY = "#E3E3E3"
+DARK = "#1F242E"
+GREY = "#7A828E"
+LIGHT_GREY = "#E3E8EF"
+
+# Use the paper's Carlito font when it is available, so figures match the text.
+for font_file in (PROJECT_DIR / "docs" / "fonts").glob("Carlito-*.ttf"):
+    matplotlib.font_manager.fontManager.addfont(str(font_file))
 
 STYLE = {
-    "font.family": "serif",
-    "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
-    "mathtext.fontset": "stix",
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Carlito", "DejaVu Sans"],
+    "mathtext.fontset": "dejavusans",
     "axes.titlesize": 11,
     "axes.titlelocation": "left",
     "axes.edgecolor": DARK,
@@ -445,7 +451,7 @@ def plot_forecasts(table: pd.DataFrame) -> Figure:
     ax = fig.subplots()
     for day in daily.index[daily["vix"] > STRESS_VIX]:
         ax.axvspan(day - pd.Timedelta(days=1), day + pd.Timedelta(days=1), color=LIGHT_GREY, linewidth=0)
-    ax.plot(daily.index, daily["target"], color=GREY, linewidth=1.0, label="Realized volatility (next 21 days)")
+    ax.plot(daily.index, daily["target"], color=GREY, linewidth=1.0, label="Realised volatility (next 21 days)")
     ax.plot(daily.index, daily[MAIN_MODEL], color=COLOURS[MAIN_MODEL], linewidth=1.6, label="XGBoost forecast")
     ax.annotate(f"{peak.day} {peak:%b %Y}", xy=(peak, daily.loc[peak, MAIN_MODEL]), xytext=(-36, 0),
                 textcoords="offset points", ha="right", va="center", fontsize=8.5,
@@ -454,7 +460,7 @@ def plot_forecasts(table: pd.DataFrame) -> Figure:
     ax.set_xlim(daily.index.min(), daily.index.max())
     ax.set_ylim(0, daily[["target", MAIN_MODEL]].max().max() * 1.1)
     ax.set(xlabel="Forecast date", ylabel="Annualised volatility (%)")
-    ax.set_title("Average forecast and realized volatility across stocks", pad=24)
+    ax.set_title("Average forecast and realised volatility across stocks", pad=24)
     ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 4, 7, 10)))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
     ax.grid(axis="y")
