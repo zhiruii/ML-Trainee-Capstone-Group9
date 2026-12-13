@@ -43,6 +43,6 @@ Mean QLIKE since 2008 with all data since 1965: **0.4324**. Difference > 0 means
 ## Conclusions
 
 - **Old data now hurts.** For forecasts made in 2008-2026, HAR trained only on data since 2000 beats HAR trained on everything since 1965 (QLIKE 0.411 vs 0.432, DM p = 0.021). A 20-year window is next best. 5- and 10-year windows are no better than using all the data, because they miss earlier crises.
-- **Volatility reacts faster to recent shocks.** The weekly HAR coefficient rose from about 0.1 before 2000 to 0.34-0.38 since 2000, while the monthly coefficient fell in the 2020s. This is consistent with faster electronic and high-frequency markets transmitting shocks within days.
+- **Volatility reacts faster to recent shocks.** The weekly HAR coefficient rose from about 0.1 before 2000 to 0.23-0.38 since 2000, while the monthly coefficient fell in the 2020s. This is consistent with faster electronic and high-frequency markets transmitting shocks within days.
 - **Persistence is regime-dependent** (0.38 in the 1980s to 0.80 in the 2000s), so no single historical relationship holds across 60 years.
 - **Implication for the STI models:** train on roughly the last two decades. That matches the SG window study (XGBoost best with data since 2008; HAR with data since 2000), and the 2000 start of free STI-stock data loses little.
